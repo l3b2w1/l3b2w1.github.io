@@ -14,8 +14,6 @@ tags:
 
 > 前置知识：01.md 的映射语义、02.md 的迭代协议（`iomap_iter` 循环、`iomap_iter_advance`、`iomap_length`）；
 > folio 与 page cache 的基本关系；bio 是块层 I/O 单位
-> 难度：进阶
-> 预计阅读时间：35 分钟
 
 ---
 
