@@ -1,6 +1,6 @@
 ---
 layout:     post
-title:      IOMAP的契约
+title:      IOMAP 契约
 subtitle:   
 date:       2026-11-03
 author:     icecube
