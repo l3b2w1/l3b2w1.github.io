@@ -1,6 +1,6 @@
 ---
 layout:     post
-title:      IOMAP 契约
+title:      IOMAP的契约
 subtitle:   
 date:       2026-11-03
 author:     icecube
@@ -45,7 +45,7 @@ tags:
 
 ## 二、契约的载体：`struct iomap`
 
-定义在 `include/linux/iomap.h:130-141`：
+定义在 `include/linux/iomap.h`：
 
 ```c
 struct iomap {
@@ -69,7 +69,7 @@ struct iomap {
 - **`addr` 是字节偏移，不是块号。** 这是刻意摆脱 buffer_head 的块粒度绑定：iomap 不关心 FS 的块大小，只回答字节位置。转换发生在需要时：
 
   ```c
-  /* include/linux/iomap.h:143-148 */
+  /* include/linux/iomap.h */
   static inline sector_t iomap_sector(const struct iomap *iomap, loff_t pos)
   {
           if (iomap->flags & IOMAP_F_ANON_WRITE)
@@ -85,7 +85,7 @@ struct iomap {
 ### `addr` 的一个魔法值
 
 ```c
-/* include/linux/iomap.h:128 */
+/* include/linux/iomap.h */
 #define IOMAP_NULL_ADDR -1ULL    /* addr is not valid */
 ```
 
@@ -95,7 +95,7 @@ struct iomap {
 
 ## 三、type：这段映射「是什么性质」
 
-`include/linux/iomap.h:31-35` 定义了五种（注意它们是普通 `#define` 的数值 0~4，不是位标志）：
+`include/linux/iomap.h` 定义了五种（注意它们是普通 `#define` 的数值 0~4，不是位标志）：
 
 | type                  | 含义                                                      | `addr` 是否有效              |
 | --------------------- | --------------------------------------------------------- | ---------------------------- |
@@ -113,13 +113,13 @@ struct iomap {
 
 **同一个 type 在读路径和写路径上行为不同**，这是理解 iomap 写路径的钥匙之一。   
 
-`IOMAP_INLINE` 也不走 bio：数据就在元数据里，通用层通过 `iomap_inline_data()`（`iomap.h:153-156`，即 `inline_data + pos - offset`）直接拷。
+`IOMAP_INLINE` 也不走 bio：数据就在元数据里，通用层通过 `iomap_inline_data()`（`iomap.h`，即 `inline_data + pos - offset`）直接拷。
 
 ## 四、两类标志千万别混
 
 这是最容易踩的坑——iomap 里有**两组完全不同的「flags」**，名字相近，语义无关：
 
-**① 传入回调的 `IOMAP_*`**：描述「我这次要干什么」（`iomap.h:200-214`）
+**① 传入回调的 `IOMAP_*`**：描述「我这次要干什么」（`iomap.h`）
 
 ```c
 #define IOMAP_WRITE        (1 << 0)  /* 写，可能需要分配块 */
@@ -134,7 +134,7 @@ struct iomap {
 #define IOMAP_DONTCACHE        (1 << 10)
 ```
 
-**② 映射自身的 `IOMAP_F_*`**：描述「这段映射有什么属性」（`iomap.h:75-123`）
+**② 映射自身的 `IOMAP_F_*`**：描述「这段映射有什么属性」（`iomap.h`）
 
 ```c
 #define IOMAP_F_NEW        (1U << 0)  /* 本次刚分配的，需要转换 */
@@ -153,14 +153,14 @@ struct iomap {
 本树里用 iomap 的文件系统不少，可以 grep 验证：
 
 ```
-fs/erofs/data.c:288    erofs_iomap_begin
-fs/gfs2/bmap.c:1102    gfs2_iomap_begin
-fs/ntfs3/inode.c:940   ntfs_iomap_begin
-fs/btrfs/direct-io.c:369  btrfs_dio_iomap_begin
-fs/f2fs/data.c:4770    f2fs_iomap_begin
+fs/erofs/data.c    erofs_iomap_begin
+fs/gfs2/bmap.c    gfs2_iomap_begin
+fs/ntfs3/inode.c   ntfs_iomap_begin
+fs/btrfs/direct-io.c  btrfs_dio_iomap_begin
+fs/f2fs/data.c    f2fs_iomap_begin
 ```
 
-你手边最熟的是 EROFS，正好是最干净的只读示例（`fs/erofs/data.c:288-353`，注释是我加的）：
+手边最熟的是 EROFS，正好是最干净的只读示例（`fs/erofs/data.c`）：
 
 ```c
 static int erofs_iomap_begin(struct inode *inode, loff_t offset, loff_t length,
@@ -211,36 +211,34 @@ FS 的「设备内偏移」要先叠加它自己在该设备上的起始偏移�
 
 凡是 FS 支持「镜像内多设备 / 数据在设备上的某个偏移之后」这类布局，这一步就是坑点所在。
 
-在 7.4 这棵树里，注册方式是新的（`fs/erofs/data.c:374-379`）：
+在 7.4 这棵树里，注册方式是新的（`fs/erofs/data.c`）：
 
 ```c
 static DEFINE_IOMAP_ITER_NEXT_END(erofs_iomap_next, erofs_iomap_begin,
                   erofs_iomap_end);
-
-static const struct iomap_ops erofs_iomap_ops = {
-    .iomap_next = erofs_iomap_next,
-};
+/* 当前树不再有 struct iomap_ops；erofs_iomap_next 被直接传给各入口 */
 ```
 
-即 FS 填一个 `struct iomap_ops`（`iomap.h:242-246`），里面挂 `iomap_begin` / `iomap_end` / `iomap_next` 三个回调。   
+当前树里 FS 直接交出 `iomap_iter_next_fn`（`include/linux/iomap.h`），
+由 `DEFINE_IOMAP_ITER_NEXT_END()` 宏把 `begin` / `end` 打包成函数。   
 
 EROFS 只用了 `iomap_next` 一个入口——为什么现在流行这种写法、老的 begin/end 双回调在哪里还能见到，是下一篇的主题。
 
 ## 六、契约的另一端：谁来用这些映射
 
-FS 交出 `iomap_ops` 之后，`fs/iomap/` 下那一套通用实现就都活了。当前树里的入口：
+FS 交出 `iomap_iter_next_fn` 之后，`fs/iomap/` 下那一套通用实现就都活了。当前树里的入口：
 
 | 功能                   | 入口                                         | 文件                                    |
 | ---------------------- | -------------------------------------------- | --------------------------------------- |
-| buffered 读单页 / 预读 | `iomap_read_folio` / `iomap_readahead`       | `fs/iomap/buffered-io.c:651` / `:728`   |
-| buffered 写            | `iomap_file_buffered_write`                  | `fs/iomap/buffered-io.c:1295`           |
-| 写回                   | `iomap_writepages` / `iomap_writeback_folio` | `fs/iomap/buffered-io.c:2075` / `:1985` |
-| 缺页写                 | `iomap_page_mkwrite`                         | `fs/iomap/buffered-io.c:1859`           |
+| buffered 读单页 / 预读 | `iomap_read_folio` / `iomap_readahead`       | `fs/iomap/buffered-io.c` /    |
+| buffered 写            | `iomap_file_buffered_write`                  | `fs/iomap/buffered-io.c`           |
+| 写回                   | `iomap_writepages` / `iomap_writeback_folio` | `fs/iomap/buffered-io.c` /  |
+| 缺页写                 | `iomap_page_mkwrite`                         | `fs/iomap/buffered-io.c`           |
 | 直接 I/O               | `iomap_dio_rw`                               | `fs/iomap/direct-io.c`                  |
 | FIEMAP                 | `iomap_fiemap`                               | `fs/iomap/fiemap.c`                     |
 | SEEK_HOLE/DATA         | `iomap_seek_hole` / `iomap_seek_data`        | `fs/iomap/seek.c`                       |
-| 填零 / 截断块          | `iomap_zero_range` / `iomap_truncate_page`   | `fs/iomap/buffered-io.c:1745` / `:1796` |
-| unshare                | `iomap_file_unshare`                         | `fs/iomap/buffered-io.c:1617`           |
+| 填零 / 截断块          | `iomap_zero_range` / `iomap_truncate_page`   | `fs/iomap/buffered-io.c` /  |
+| unshare                | `iomap_file_unshare`                         | `fs/iomap/buffered-io.c`           |
 
 一个 FS 实现一组回调，换来上面整张表——这就是 iomap 的全部价值主张。
 
@@ -250,7 +248,7 @@ FS 交出 `iomap_ops` 之后，`fs/iomap/` 下那一套通用实现就都活了�
 
 2. `IOMAP_UNWRITTEN` 状态的空间已经分配了。读一个 unwritten 区间应当返回零，但盘上可能残留旧数据——这个「读出来是零」的保证，应该由 FS 侧回调还是 iomap 通用层来实现？为什么把它设计成 `type` 而不是一个 `flags`？
 
-3. `iomap->length` 允许比请求长度短。设想一次覆盖 3 个不同 extent 的读请求：谁负责推进到下一个 extent？如果 FS 的 `iomap_begin` 返回 `length == 0`，通用层会怎么反应？（可以翻一下 `fs/iomap/iter.c:37-40` 的三个 `WARN_ON_ONCE`，它们其实在声明一组不变量。）
+3. `iomap->length` 允许比请求长度短。设想一次覆盖 3 个不同 extent 的读请求：谁负责推进到下一个 extent？如果 FS 的 `iomap_begin` 返回 `length == 0`，通用层会怎么反应？（可以翻一下 `fs/iomap/iter.c` 的三个 `WARN_ON_ONCE`，它们其实在声明一组不变量。）
 
 ### 参考答案
 
@@ -270,4 +268,10 @@ FS 交出 `iomap_ops` 之后，`fs/iomap/` 下那一套通用实现就都活了�
 
 > 推进的责任在**通用层的迭代器**，不在 FS。FS 只保证「我返回的这一段是自洽的、可以一口气处理的」；通用层处理完这一段后，调 `iomap_iter_advance()` 把 `iter->pos` 往前推，再向 FS 要下一段。这就是本篇的主题。
 >
-> 至于 `length == 0`：`fs/iomap/iter.c:35-47` 的 `iomap_iter_done()` 里有一条 `WARN_ON_ONCE(iter->iomap.length == 0)`。也就是说 FS 返回零长度映射属于**违约**——迭代器要求每次产出的映射必须覆盖当前 `pos` 且长度非零，否则循环无法前进。这条 WARN 与另外两条一起构成了迭代器的不变量，下面正文第 3 节展开。
+> 至于 `length == 0`：`fs/iomap/iter.c` 的 `iomap_iter_done()` 里有一条 `WARN_ON_ONCE(iter->iomap.length == 0)`。也就是说 FS 返回零长度映射属于**违约**——迭代器要求每次产出的映射必须覆盖当前 `pos` 且长度非零，否则循环无法前进。这条 WARN 与另外两条一起构成了迭代器的不变量，下面正文第 3 节展开。
+
+---
+
+## 源码基线
+
+当前源码：`/sdd/erofs/linux-stable` @ `d06ce6f1eb5e`（`v7.4-rc5-103`）。
