@@ -78,7 +78,25 @@ struct iomap {
   }
   ```
 
-  换算式是 `sector = (addr + pos - offset) >> 9`。也就是说 **iomap 描述的是一段区间，而不是单个位置**：任何时候想知道某个具体 `pos` 的磁盘位置，都要用「段起点 + 段内偏移」现算。
+  这里必须把三个量分清楚，否则很容易把 `pos` 误读成磁盘位置：
+
+  | 符号 | 含义 | 单位 |
+  |---|---|---|
+  | `iomap->addr` | 本段映射起点对应的**磁盘偏移** | 字节 |
+  | `iomap->offset` | 本段映射起点对应的**文件偏移** | 字节 |
+  | `pos` | 本次 I/O 要换算的**文件偏移**，是函数参数，不是 `struct iomap` 的字段 | 字节 |
+
+  `pos` 的合法范围是 `iomap->offset <= pos < iomap->offset + iomap->length`；  
+  超出这个范围的 `pos` 不属于本段映射，应先由迭代器给出下一段。  
+  调用方传进来的通常是迭代器的当前位置 `iter->pos`（读 bio、DIO、回写、FIEMAP 都是这个用法）。
+
+  换算分两步：`pos - iomap->offset` 得到**段内偏移**，  
+  加上 `iomap->addr` 得到磁盘字节偏移，最后 `>> SECTOR_SHIFT`（即除以 512）转成扇区号。  
+  所以 `pos == iomap->offset` 时，结果就是 `iomap->addr >> 9`。
+
+  **iomap 描述的是一段区间，而不是单个位置**：一次映射可以服务多个 `pos`，  
+  每个 `pos` 都在 bio 装配时用「段起点 + 段内偏移」现算自己的 `bi_sector`。  
+  这正是 FS 只填 `addr`/`offset`/`length`、而不填「当前 pos 的扇区号」的原因。
 
 - **`length` 是「这一段能一口气走多远」，不是请求的总长度。** FS 可以返回比请求更短的映射（下一段映射性质不同、撞上 extent 边界等），推进的责任在通用层——这是下一篇的核心。
 
@@ -113,7 +131,9 @@ struct iomap {
 
 **同一个 type 在读路径和写路径上行为不同**，这是理解 iomap 写路径的钥匙之一。   
 
-`IOMAP_INLINE` 也不走 bio：数据就在元数据里，通用层通过 `iomap_inline_data()`（`iomap.h`，即 `inline_data + pos - offset`）直接拷。
+`IOMAP_INLINE` 也不走 bio：数据就在元数据里，通用层通过 `iomap_inline_data()`（`iomap.h`，即 `inline_data + pos - offset`）直接拷。  
+这里的 `pos` 与 `iomap_sector()` 的参数是**同一个含义**——文件偏移，  
+`pos - offset` 同样是段内偏移，只是这次定位的是内联数据缓冲区里的位置，而不是磁盘扇区。
 
 ## 四、两类标志千万别混
 
@@ -244,7 +264,7 @@ FS 交出 `iomap_iter_next_fn` 之后，`fs/iomap/` 下那一套通用实现就�
 
 ## 思考题
 
-1. `iomap_sector()` 用 `(addr + pos - offset) >> 9` 现算扇区号，而不是让 `iomap_begin` 直接填「pos 对应的扇区号」。如果让 FS 直接填 pos 对应的位置，会失去什么能力？（提示：想想一次映射要覆盖多个 folio 的情形，以及 `IOMAP_F_BOUNDARY` 存在的理由。）
+1. `iomap_sector()` 用 `(addr + pos - offset) >> 9` 现算扇区号，而不是让 `iomap_begin` 直接填「某个文件偏移对应的扇区号」。这里 `pos` 是本次 I/O 要换算的**文件偏移**。如果让 FS 直接填单一位置的扇区号，会失去什么能力？（提示：想想一次映射要覆盖多个 folio 的情形，以及 `IOMAP_F_BOUNDARY` 存在的理由。）
 
 2. `IOMAP_UNWRITTEN` 状态的空间已经分配了。读一个 unwritten 区间应当返回零，但盘上可能残留旧数据——这个「读出来是零」的保证，应该由 FS 侧回调还是 iomap 通用层来实现？为什么把它设计成 `type` 而不是一个 `flags`？
 
@@ -252,7 +272,7 @@ FS 交出 `iomap_iter_next_fn` 之后，`fs/iomap/` 下那一套通用实现就�
 
 ### 参考答案
 
-**第1题：** 为什么 `iomap_begin` 填「段起点 + 段长度」，而不是直接填「pos 对应的磁盘位置」？
+**第1题：** 为什么 `iomap_begin` 填「段起点 + 段长度」，而不是直接填「某个文件偏移对应的磁盘位置」？
 
 > 因为**一次映射要服务许多个 pos**。一次 readahead 可能横跨几十个 folio，如果每个 folio 都回调一次 FS，映射查询的成本会翻几十倍，而且 FS 每次都要重新走一遍 extent 查找。填成区间后，通用层对每个 folio 用 `iomap_sector(iomap, pos)` 现算即可，FS 的回调次数只与「extent 个数」挂钩，不与「folio 个数」挂钩。
 >
