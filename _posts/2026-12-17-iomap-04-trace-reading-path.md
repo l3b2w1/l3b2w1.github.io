@@ -349,77 +349,13 @@ folio2 先 `bio_alloc_bioset()` 新建 bio 并挂起，folio3 满足 `bio_end_se
 
 [full events](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-events.txt)
 
-取自 `events.txt` 第 84~142 条（完整 59 条，已去除行折叠）：
-
-```
- 84 erofs_file_read_iter: ino=45 ki_pos=0 count=16384 ki_flags=0x0
- 85 erofs_readahead: ino=45 rac_pos=0 rac_len=16384 nr=4
- 86 iomap_readahead: ino=45 pos=0 len=16384 nr=4 -> iter{pos=0,len=16384}
- 87 iomap_iter: enter: ino=45 pos=0 len=16384 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
- 88 iomap_iter_next enter: ino=45 pos=0 len=16384 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
- 89 erofs_iomap_begin: ino=45 offset=0 length=16384 flags=0x0
- 90 erofs_map_blocks: ino=45 m_la=0 m_llen=4096 m_flags=0x1 m_pa=0x103000 m_deviceid=0 ret=0
- 91 erofs_iomap_begin done: ino=45 -> iomap{offset=0,len=4096,type=2,addr=0x103000}
- 92 iomap_iter_next after begin: ret=0 | new iomap{off=0,len=4096,type=2,addr=0x103000,flags=0x0}
- 93 iomap_iter: after next: ret=1 pos=0 len=16384 | iomap{off=0,len=4096,type=2,addr=0x103000}
- 94 iomap_iter_done: done: pos=0 len=16384 iter_start_pos=0
- 95 iomap_iter: exit: ret=1 pos=0 len=16384 start=0
- 96 iomap_read_folio_iter: rf_iter: ino=45 iter{pos=0,len=16384} iomap{off=0,len=4096,type=2,addr=0x103000} folio{pos=0,size=4096} length=4096
- 97 adjust: ino=45 pos=0 length=4096 -> poff=0 plen=4096
- 98 advance: count=0 pos=0->0 len=16384->16384
- 99 branch READ: pos=0 poff=0 plen=4096 iomap.addr=0x103000
-100 advance: count=4096 pos=0->4096 len=16384->12288
-101 iomap_iter: enter: ino=45 pos=4096 len=12288 start=0 | iomap{off=0,len=4096,type=2,addr=0x103000}
-102 iomap_iter_next enter: ino=45 pos=4096 len=12288 start=0
-103 erofs_iomap_end: ino=45 pos=0 length=4096 written=4096
-104 iomap_iter_continue: stale=0 advanced=4096 status=0 iter.len=12288 -> ret=1
-105 erofs_iomap_begin: ino=45 offset=4096 length=12288 flags=0x0
-106 erofs_map_blocks: ino=45 m_la=4096 m_llen=4096 m_flags=0x0 m_pa=0x1000
-107 iomap_iter_next after begin: ret=0 | new iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff}
-108 iomap_iter: after next: ret=1 pos=4096 len=12288
-109 iomap_iter_done: done: pos=4096 len=12288 iter_start_pos=4096
-110 iomap_iter: exit: ret=1 pos=4096 len=12288 start=4096
-111 rf_iter: ino=45 iter{pos=4096,len=12288} iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff} folio{pos=4096,size=4096} length=4096
-112 adjust: ino=45 pos=4096 length=4096 -> poff=0 plen=4096
-113 advance: count=0 pos=4096->4096 len=12288->12288
-114 branch ZERO: pos=4096 poff=0 plen=4096
-115 advance: count=4096 pos=4096->8192 len=12288->8192
-116 iomap_iter: enter: ino=45 pos=8192 len=8192 start=4096
-117 iomap_iter_next enter: ino=45 pos=8192 len=8192 start=4096
-118 erofs_iomap_end: ino=45 pos=4096 length=4096 written=4096
-119 iomap_iter_continue: stale=0 advanced=4096 status=0 iter.len=8192 -> ret=1
-120 erofs_iomap_begin: ino=45 offset=8192 length=8192 flags=0x0
-121 erofs_map_blocks: ino=45 m_la=8192 m_llen=8192 m_flags=0x1 m_pa=0x104000
-122 erofs_iomap_begin done: ino=45 -> iomap{offset=8192,len=8192,type=2,addr=0x104000}
-123 iomap_iter_next after begin: ret=0 | new iomap{off=8192,len=8192,type=2,addr=0x104000}
-124 iomap_iter: after next: ret=1 pos=8192 len=8192
-125 iomap_iter_done: done: pos=8192 len=8192 iter_start_pos=8192
-126 iomap_iter: exit: ret=1 pos=8192 len=8192 start=8192
-127 rf_iter: ino=45 iter{pos=8192,len=8192} iomap{off=8192,len=8192,type=2,addr=0x104000} folio{pos=8192,size=4096} length=4096
-128 adjust: ino=45 pos=8192 length=4096 -> poff=0 plen=4096
-129 advance: count=0 pos=8192->8192 len=8192->8192
-130 branch READ: pos=8192 poff=0 plen=4096 iomap.addr=0x104000
-131 advance: count=4096 pos=8192->12288 len=8192->4096
-132 rf_iter: ino=45 iter{pos=12288,len=4096} iomap{off=8192,len=8192,type=2,addr=0x104000} folio{pos=12288,size=4096} length=4096
-133 adjust: ino=45 pos=12288 length=4096 -> poff=0 plen=4096
-134 advance: count=0 pos=12288->12288 len=4096->4096
-135 branch READ: pos=12288 poff=0 plen=4096 iomap.addr=0x104000
-136 advance: count=4096 pos=12288->16384 len=4096->0
-137 iomap_iter: enter: ino=45 pos=16384 len=0 start=8192
-138 iomap_iter_next enter: ino=45 pos=16384 len=0 start=8192
-139 erofs_iomap_end: ino=45 pos=8192 length=8192 written=8192
-140 iomap_iter_continue: stale=0 advanced=8192 status=0 iter.len=0 -> ret=0
-141 iomap_iter: after next: ret=0 pos=16384 len=0
-142 iomap_iter: exit: ret=0 pos=16384 len=0 start=8192
-```
-
 ---
 
 ## 6. 核心调用栈与关键时机
 
 [full function graph](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-func-graph.txt)  
 
-按时间顺序，把这次 ino=45 读取的核心调用栈提炼如下（`→` 为调用，`×n` 为调用次数，括号内为简要说明）。
+按时间顺序，把这次 ino=45 读取的核心调用栈提炼如下。
 
 #### 6.1 入口与 page cache 未命中
 
@@ -460,7 +396,8 @@ iomap_iter #1 → erofs_iomap_next #1 → erofs_iomap_begin #1
   └─ erofs_map_dev
 ```
 
-`next` 回调（函数指针）进入 EROFS 的 `begin`；`erofs_map_blocks` 读 chunk 索引（命中页缓存），`erofs_map_dev` 取 bdev，产出 MAPPED 段 `[0,4096) addr=0x103000`。
+`next` 回调（函数指针）进入 EROFS 的 `begin`；  
+`erofs_map_blocks` 读 chunk 索引（命中页缓存），`erofs_map_dev` 取 bdev，产出 MAPPED 段 `[0,4096) addr=0x103000`。
 
 #### 6.4 folio0 读与 bio#1
 
@@ -513,7 +450,8 @@ iomap_read_folio_iter folio3
 iomap_bio_submit_read #2 → submit_bio → … → blk_mq_submit_bio
 ```
 
-folio2 分配 bio#2（起始扇区 0x820）后挂起；folio3 通过 `bio_add_folio` 追加进同一个 bio；随后 `submit_read #2` 一次提交 8 KiB（扇区 0x820~0x83F）。
+folio2 分配 bio#2（起始扇区 0x820）后挂起；  
+folio3 通过 `bio_add_folio` 追加进同一个 bio；随后 `submit_read #2` 一次提交 8 KiB（扇区 0x820~0x83F）。
 
 #### 6.8 第 4 次迭代退出与 plug 下发
 
@@ -537,7 +475,9 @@ filemap_get_pages：filemap_get_read_batch（folio 尚未 uptodate）
   → finish_wait → filemap_get_read_batch（folio 已 uptodate）
 ```
 
-readahead 提交后 folio 还没读回，`filemap_get_pages` 等待 folio 就绪时调用 `io_schedule` 睡眠让出 CPU（实测约 114 us）：`io_schedule_prepare` 置 `in_iowait=1` 并 `blk_flush_plug`，`schedule()` 切换，bio 完成中断唤醒后返回。
+readahead 提交后 folio 还没读回，   
+`filemap_get_pages` 等待 folio 就绪时调用 `io_schedule` 睡眠让出 CPU（实测约 114 us）：  
+`io_schedule_prepare` 置 `in_iowait=1` 并 `blk_flush_plug`，`schedule()` 切换，bio 完成中断唤醒后返回。
 
 #### 6.10 拷贝到用户缓冲区：用户页缺页
 
@@ -571,61 +511,105 @@ syscall → vfs_read → erofs_file_read_iter → filemap_read
 #### 6.12 全栈（折叠）
 
 ```
-__x64_sys_read ×1
-└─ ksys_read ×1
-   └─ vfs_read ×1
-      └─ erofs_file_read_iter ×1            * f_op->read_iter
-         ├─ filemap_read ×1
-         │  └─ filemap_get_pages ×1
-         │     ├─ filemap_get_read_batch ×3
-         │     └─ page_cache_sync_ra ×1
-         │        └─ page_cache_ra_order ×1
-         │           └─ do_page_cache_ra ×1
-         │              └─ page_cache_ra_unbounded ×1
-         │                 ├─ filemap_alloc_folio_noprof ×4
-         │                 ├─ filemap_add_folio ×4
-         │                 └─ read_pages ×1
-         │                    ├─ blk_start_plug ×1
-         │                    ├─ erofs_readahead ×1     * a_ops->readahead
-         │                    │  ├─ erofs_real_inode ×1
-         │                    │  └─ iomap_readahead ×1
-         │                    │     ├─ iomap_iter ×4
-         │                    │     │  └─ erofs_iomap_next ×4       * next 回调
-         │                    │     │     ├─ iomap_iter_continue ×3
-         │                    │     │     │  └─ (内联 end 回调 -> erofs_iomap_end ×3)
-         │                    │     │     └─ erofs_iomap_begin ×3   * begin 回调
-         │                    │     │        ├─ erofs_map_blocks ×3
-         │                    │     │        │  └─ erofs_read_metabuf ×3
-         │                    │     │        │     └─ erofs_bread ×3
-         │                    │     │        └─ erofs_map_dev ×2
-         │                    │     ├─ iomap_read_folio_iter ×4     (iomap_readahead_iter 内联)
-         │                    │     │  ├─ iomap_adjust_read_range ×4
-         │                    │     │  ├─ iomap_iter_advance ×8
-         │                    │     │  ├─ iomap_bio_read_folio_range ×3  * ctx->ops->read_folio_range
-         │                    │     │  │  ├─ bio_alloc_bioset ×2
-         │                    │     │  │  ├─ bio_add_folio_nofail ×2
-         │                    │     │  │  └─ bio_add_folio ×1
-         │                    │     │  └─ iomap_set_range_uptodate ×1
-         │                    │     ├─ iomap_bio_submit_read ×2    * ctx->ops->submit_read
-         │                    │     │  └─ submit_bio ×2
-         │                    │     │     └─ submit_bio_noacct ×2
-         │                    │     │        └─ submit_bio_noacct_nocheck ×2
-         │                    │     │           └─ __submit_bio ×2
-         │                    │     │              └─ blk_mq_submit_bio ×2
-         │                    │     │                 ├─ blk_attempt_plug_merge ×1
-         │                    │     │                 ├─ blk_mq_sched_bio_merge ×1
-         │                    │     │                 ├─ __blk_mq_alloc_requests ×1
-         │                    │     │                 └─ blk_add_rq_to_plug ×1
-         │                    │     ├─ iomap_read_end ×1
-         │                    │     └─ (while 循环)
-         │                    └─ blk_finish_plug ×1
-         │                       └─ __blk_flush_plug ×1
-         │                          └─ blk_mq_flush_plug_list ×1
-         │                             └─ blk_mq_dispatch_queue_requests ×1
-         │                                └─ virtio_queue_rqs ×1
-         │                                   ├─ virtblk_prep_rq.isra.0 ×1
-         │                                   └─ virtblk_add_req_batch ×1
-         └─ (filemap_read 尾部) folio_mark_accessed / handle_mm_fault ×3 / touch_atime
+__x64_sys_read
+   └─ ksys_read
+      └─ vfs_read
+         ├─ rw_verify_area   (VFS 权限检查)
+         └─ erofs_file_read_iter   * f_op->read_iter
+            └─ filemap_read
+               ├─ filemap_get_pages
+               │  ├─ filemap_get_read_batch ×3
+               │  ├─ page_cache_sync_ra
+               │  │  ├─ inode_to_bdi
+               │  │  └─ page_cache_ra_order
+               │  │     └─ do_page_cache_ra
+               │  │        └─ page_cache_ra_unbounded
+               │  │           ├─ filemap_alloc_folio_noprof ×4
+               │  │           ├─ filemap_add_folio ×4
+               │  │           └─ read_pages
+               │  │              ├─ blk_start_plug
+               │  │              ├─ erofs_readahead   * a_ops->readahead
+               │  │              │  ├─ erofs_real_inode
+               │  │              │  └─ iomap_readahead
+               │  │              │     ├─ iomap_iter ×4
+               │  │              │     │  ├─ erofs_iomap_next ×4   * next 回调
+               │  │              │     │  │  └─ (内联 iomap_iter_next ×4)
+               │  │              │     │  │     ├─ erofs_iomap_end ×3   (内联 end 回调，迭代②③④)
+               │  │              │     │  │     ├─ iomap_iter_continue ×3
+               │  │              │     │  │     └─ erofs_iomap_begin ×3   * begin 回调
+               │  │              │     │  │        ├─ erofs_map_blocks ×3
+               │  │              │     │  │        │  └─ erofs_read_metabuf ×3
+               │  │              │     │  │        │     └─ erofs_bread ×3
+               │  │              │     │  │        │        └─ read_cache_folio ×3
+               │  │              │     │  │        │           └─ do_read_cache_folio ×3
+               │  │              │     │  │        │              ├─ __filemap_get_folio_mpol ×3
+               │  │              │     │  │        │              │  └─ filemap_get_entry ×3
+               │  │              │     │  │        │              └─ folio_mark_accessed ×3
+               │  │              │     │  │        └─ erofs_map_dev ×2
+               │  │              │     │  └─ (内联 iomap_iter_done ×3，迭代①②③)
+               │  │              │     ├─ iomap_read_folio_iter ×4   (iomap_readahead_iter 内联)
+               │  │              │     │  ├─ iomap_adjust_read_range ×4
+               │  │              │     │  ├─ iomap_iter_advance ×8
+               │  │              │     │  ├─ iomap_bio_read_folio_range ×3   * ctx->ops->read_folio_range
+               │  │              │     │  │  ├─ bio_alloc_bioset ×2
+               │  │              │     │  │  ├─ bio_add_folio_nofail ×2
+               │  │              │     │  │  │  └─ __bio_add_page ×2
+               │  │              │     │  │  └─ bio_add_folio
+               │  │              │     │  │     └─ bio_add_page
+               │  │              │     │  │        └─ __bio_add_page
+               │  │              │     │  └─ iomap_set_range_uptodate
+               │  │              │     ├─ iomap_bio_submit_read ×2   * ctx->ops->submit_read
+               │  │              │     │  └─ submit_bio ×2
+               │  │              │     │     └─ submit_bio_noacct ×2
+               │  │              │     │        └─ submit_bio_noacct_nocheck ×2
+               │  │              │     │           ├─ blk_cgroup_bio_start ×2
+               │  │              │     │           └─ __submit_bio ×2
+               │  │              │     │              └─ blk_mq_submit_bio ×2
+               │  │              │     │                 ├─ blk_attempt_plug_merge ×2   (仅第 2 次有子调用)
+               │  │              │     │                 │  ├─ blk_rq_merge_ok
+               │  │              │     │                 │  └─ blk_attempt_bio_merge.part.0
+               │  │              │     │                 │     └─ bio_attempt_back_merge
+               │  │              │     │                 │        ├─ ll_back_merge_fn
+               │  │              │     │                 │        ├─ bio_seg_gap
+               │  │              │     │                 │        └─ blk_account_io_merge_bio.part.0
+               │  │              │     │                 ├─ blk_mq_sched_bio_merge
+               │  │              │     │                 ├─ __blk_mq_alloc_requests
+               │  │              │     │                 │  ├─ blk_mq_get_tag
+               │  │              │     │                 │  ├─ blk_mq_rq_ctx_init.isra.0
+               │  │              │     │                 │  └─ blk_mq_rq_late_init
+               │  │              │     │                 ├─ blk_add_rq_to_plug
+               │  │              │     │                 ├─ bio_split_rw
+               │  │              │     │                 │  ├─ bio_split_io_at
+               │  │              │     │                 │  └─ bio_submit_split
+               │  │              │     │                 └─ blk_queue_exit
+               │  │              │     ├─ iomap_read_end
+               │  │              │     │  └─ folio_unlock
+               │  │              │     └─ (while 循环)
+               │  │              └─ blk_finish_plug
+               │  │                 └─ __blk_flush_plug
+               │  │                    └─ blk_mq_flush_plug_list
+               │  │                       └─ blk_mq_dispatch_queue_requests
+               │  │                          └─ virtio_queue_rqs
+               │  │                             ├─ virtblk_prep_rq.isra.0
+               │  │                             │  ├─ __blk_rq_map_sg
+               │  │                             │  └─ blk_mq_start_request
+               │  │                             │     └─ blk_add_timer
+               │  │                             └─ virtblk_add_req_batch
+               │  │                                ├─ virtblk_add_req
+               │  │                                │  └─ virtqueue_add_sgs
+               │  │                                ├─ virtqueue_kick_prepare
+               │  │                                │  └─ virtqueue_kick_prepare_split
+               │  │                                └─ virtqueue_notify
+               │  │                                   └─ vp_notify
+               │  ├─ io_schedule   (等待 folio uptodate)
+               │  │  └─ schedule
+               │  └─ finish_wait
+               ├─ folio_mark_accessed ×4
+               ├─ lock_mm_and_find_vma ×3
+               │  └─ find_vma ×3
+               ├─ handle_mm_fault ×3
+               │  └─ __handle_mm_fault ×3
+               └─ touch_atime
 ```
 
 ---
