@@ -38,7 +38,7 @@ dd if=/mnt/f/big1m of=/dev/null bs=65536 count=1
 
 ## 1. `read_iter` 完整执行过程
 
-### 1.1 入口到 readahead 的调用栈（`dd` 读 `sparse16k` 时实测，stack 6）
+#### 1.1 入口到 readahead 的调用栈（`dd` 读 `sparse16k` 时实测，stack 6）
 
 ```
 entry_SYSCALL_64_after_hwframe
@@ -64,7 +64,7 @@ erofs_iomap_begin                   fs/erofs/data.c
 `read_pages()`，`read_pages()` 看到 `a_ops->readahead` 存在便调用 `erofs_readahead()`，
 而不是逐页调用 `erofs_read_folio()`。
 
-### 1.2 iomap 与 EROFS 各自 begin / next / end 的调用栈
+#### 1.2 iomap 与 EROFS 各自 begin / next / end 的调用栈
 
 以下栈来自 `dump_stack()` 实测（stack 1~5，由目录读路径 `erofs_readdir` 触发；
 调用链结构与 read_iter 路径一致，只是上层入口不同）：
@@ -173,7 +173,7 @@ begin 取下一段」。因此 begin / end 都发生在 `iomap_iter_next()` 内�
 `dd if=/mnt/c/sparse16k of=/dev/null bs=16384 count=1`，一次 `read_iter` 触发
 `readahead` 窗口 16384 字节、4 个 folio（4 KiB）。
 
-### 2.1 `struct iomap_iter` 初始值
+#### 2.1 `struct iomap_iter` 初始值
 
 由 `iomap_readahead()` 指定初始化（`fs/iomap/buffered-io.c`）：
 
@@ -190,9 +190,9 @@ fbatch         = NULL
 private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 ```
 
-### 2.2 逐次迭代
+#### 2.2 逐次迭代
 
-#### 第 1 次迭代：文件 [0,4096) → 磁盘 [0x103000,0x104000)
+###### 第 1 次迭代：文件 [0,4096) → 磁盘 [0x103000,0x104000)
 
 | 阶段 | 字段变化 |
 | ----------- | --------------------------------------------------------------------------------------------------------------- |
@@ -213,7 +213,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 本段映射：文件偏移 `[0,4096)` ↔ 磁盘字节 `[0x103000,0x104000)` =
 `[1060864,1064960)`，扇区 `[0x818,0x820)`，长度 4096 字节。
 
-#### 第 2 次迭代：文件 [4096,8192) → HOLE（不读盘）
+###### 第 2 次迭代：文件 [4096,8192) → HOLE（不读盘）
 
 | 阶段 | 字段变化 |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -232,7 +232,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 本段映射：文件偏移 `[4096,8192)` ↔ HOLE（`addr=IOMAP_NULL_ADDR=-1`），
 长度 4096 字节，仅内存填零，磁盘无 I/O。
 
-#### 第 3 次迭代：文件 [8192,16384) → 磁盘 [0x104000,0x106000)
+###### 第 3 次迭代：文件 [8192,16384) → 磁盘 [0x104000,0x106000)
 
 | 阶段 | 字段变化 |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +259,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 本段映射：文件偏移 `[8192,16384)` ↔ 磁盘字节 `[0x104000,0x106000)` =
 `[1064960,1073152)`，扇区 `[0x820,0x840)`，长度 8192 字节。
 
-#### 第 4 次进入 `iomap_iter()`：退出（ret=0）
+###### 第 4 次进入 `iomap_iter()`：退出（ret=0）
 
 | 阶段 | 字段变化 |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
@@ -269,7 +269,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 | after next | `ret=0` |
 | exit | `pos=16384 len=0 start=8192`；`iomap` **保留第 3 段映射**（`off=8192 len=8192 type=2 addr=0x104000`） |
 
-### 2.3 迭代字段变化总表
+#### 2.3 迭代字段变化总表
 
 | 字段 | 初始值 | 第 1 次后 | 第 2 次后 | 第 3 次后 | 退出值 | 更新位置 |
 | ---------------- | ----------- | --------- | ------------------ | --------- | -------- | --------------------------------------------------- |
@@ -286,7 +286,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 | `iomap_iter.fbatch` | NULL | NULL | NULL | NULL | NULL | 读路径不使用 |
 | `iomap_iter.private` | `&iter_ctx` | 不变 | 不变 | 不变 | 不变 | 构造时指定 |
 
-### 2.4 地址映射汇总
+#### 2.4 地址映射汇总
 
 | 迭代 | 文件逻辑区间   | 类型   | 磁盘物理区间                                | 扇区区间        | 长度 | 处理方式                                      |
 | ---- | -------------- | ------ | ------------------------------------------- | --------------- | ---- | --------------------------------------------- |
@@ -415,7 +415,7 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 
 按时间顺序，把这次 ino=45 读取的核心调用栈提炼如下（`→` 为调用，`×n` 为调用次数，括号内为简要说明）。
 
-### 6.1 入口与 page cache 未命中
+#### 6.1 入口与 page cache 未命中
 
 ```
 __x64_sys_read → ksys_read → vfs_read
@@ -430,7 +430,7 @@ __x64_sys_read → ksys_read → vfs_read
 
 dd 发起 read 系统调用，经 VFS 进入 EROFS 的 `read_iter`；普通读走 `filemap_read`，页缓存中没有这 16 KiB，转入同步 readahead。
 
-### 6.2 分配 folio 与 readahead
+#### 6.2 分配 folio 与 readahead
 
 ```
 page_cache_ra_unbounded
@@ -445,7 +445,7 @@ page_cache_ra_unbounded
 
 4 个 folio 先分配并挂入页缓存，然后 `read_pages` 调 EROFS 的 `readahead`，进入 `iomap_readahead` 开始迭代。
 
-### 6.3 第 1 次迭代：MAPPED [0,4096)
+#### 6.3 第 1 次迭代：MAPPED [0,4096)
 
 ```
 iomap_iter #1 → erofs_iomap_next #1 → erofs_iomap_begin #1
@@ -456,7 +456,7 @@ iomap_iter #1 → erofs_iomap_next #1 → erofs_iomap_begin #1
 
 `next` 回调（函数指针）进入 EROFS 的 `begin`；`erofs_map_blocks` 读 chunk 索引（命中页缓存），`erofs_map_dev` 取 bdev，产出 MAPPED 段 `[0,4096) addr=0x103000`。
 
-### 6.4 folio0 读与 bio#1
+#### 6.4 folio0 读与 bio#1
 
 ```
 iomap_read_folio_iter folio0
@@ -471,7 +471,7 @@ iomap_bio_submit_read #1 → submit_bio → submit_bio_noacct → __submit_bio
 
 folio0 走 READ 分支，分配 bio#1（起始扇区 0x818）并提交；bio#1 排在 plug 队列中，尚未下发给 virtio。
 
-### 6.5 第 2 次迭代：HOLE [4096,8192)
+#### 6.5 第 2 次迭代：HOLE [4096,8192)
 
 ```
 iomap_iter #2 → erofs_iomap_next #2
@@ -486,7 +486,7 @@ iomap_read_folio_iter folio1
 
 第 2 段是 HOLE，只做内存填零，不提交 I/O。
 
-### 6.6 第 3 次迭代：MAPPED [8192,16384)
+#### 6.6 第 3 次迭代：MAPPED [8192,16384)
 
 ```
 iomap_iter #3 → erofs_iomap_next #3
@@ -497,7 +497,7 @@ iomap_read_end → folio_unlock           folio1 切换收尾（仅 1 次）
 
 chunk2+3 合并为 8192 字节；folio1 处理完、切换到下一个 folio 时调用 `iomap_read_end` 解锁。
 
-### 6.7 folio2、folio3 与合并 bio#2
+#### 6.7 folio2、folio3 与合并 bio#2
 
 ```
 iomap_read_folio_iter folio2
@@ -509,7 +509,7 @@ iomap_bio_submit_read #2 → submit_bio → … → blk_mq_submit_bio
 
 folio2 分配 bio#2（起始扇区 0x820）后挂起；folio3 通过 `bio_add_folio` 追加进同一个 bio；随后 `submit_read #2` 一次提交 8 KiB（扇区 0x820~0x83F）。
 
-### 6.8 第 4 次迭代退出与 plug 下发
+#### 6.8 第 4 次迭代退出与 plug 下发
 
 ```
 iomap_iter #4 → erofs_iomap_next #4 → iomap_iter_continue #3    ret=0
@@ -523,7 +523,7 @@ blk_finish_plug → __blk_flush_plug → blk_mq_flush_plug_list
 
 第 4 次 `next` 返回 0，迭代退出；`read_pages` 末尾的 `blk_finish_plug` 把 plug 中的 bio#1、bio#2 真正下发给 virtio。
 
-### 6.9 等待 I/O 完成：io_schedule
+#### 6.9 等待 I/O 完成：io_schedule
 
 ```
 filemap_get_pages：filemap_get_read_batch（folio 尚未 uptodate）
@@ -533,7 +533,7 @@ filemap_get_pages：filemap_get_read_batch（folio 尚未 uptodate）
 
 readahead 提交后 folio 还没读回，`filemap_get_pages` 等待 folio 就绪时调用 `io_schedule` 睡眠让出 CPU（实测约 114 us）：`io_schedule_prepare` 置 `in_iowait=1` 并 `blk_flush_plug`，`schedule()` 切换，bio 完成中断唤醒后返回。
 
-### 6.10 拷贝到用户缓冲区：用户页缺页
+#### 6.10 拷贝到用户缓冲区：用户页缺页
 
 ```
 filemap_read 拷贝循环：folio_mark_accessed ×4
@@ -548,7 +548,7 @@ touch_atime → 返回
 
 页缓存数据拷回 dd 用户缓冲区时，3 个用户页首次写入触发匿名页缺页，`handle_mm_fault` 为其分配匿名 folio 并建立 PTE；之后 `touch_atime`，`filemap_read` 返回。
 
-### 6.11 全流程时间线
+#### 6.11 全流程时间线
 
 ```
 syscall → vfs_read → erofs_file_read_iter → filemap_read
@@ -562,7 +562,7 @@ syscall → vfs_read → erofs_file_read_iter → filemap_read
   → filemap_read 拷贝（3 次用户页缺页）→ touch_atime → 返回
 ```
 
-### 6.12 全栈（折叠）
+#### 6.12 全栈（折叠）
 ```
 __x64_sys_read ×1
 └─ ksys_read ×1
@@ -666,7 +666,7 @@ __x64_sys_read ×1
 | `fs/iomap/buffered-io.c:589` | `folio`            | `iomap_read_folio_iter()` 处理每个 folio 时  |
 | `fs/iomap/iter.c:179`        | `iter.exit`        | `iomap_iter()` 退出前                        |
 
-### 8.1 `sparse16k`（ino=45）实测字段变化
+#### 8.1 `sparse16k`（ino=45）实测字段变化
 
 | 阶段                        | addr                  | offset | length | type     | flags | bdev               | dax | inline | private            | cookie |
 | --------------------------- | --------------------- | ------ | ------ | -------- | ----- | ------------------ | --- | ------ | ------------------ | ------ |
@@ -682,7 +682,7 @@ __x64_sys_read ×1
 
 `srcmap` 在以上所有时刻均为全 0（EROFS 只读，从不填 srcmap）。
 
-### 8.2 从字段看出的四点事实
+#### 8.2 从字段看出的四点事实
 
 1. **MAPPED 段带 bdev 与 private**：`erofs_iomap_begin()` 在 MAPPED 分支里调
    `erofs_map_dev()`，把 `iomap->private = mdev.m_dif`、`iomap->bdev = mdev.m_bdev`；
