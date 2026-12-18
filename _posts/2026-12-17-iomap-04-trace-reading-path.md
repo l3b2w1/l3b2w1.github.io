@@ -10,13 +10,31 @@ tags:
   - fs
 ---
 
-# 04 · iomap 读路径跟踪报告（结合 EROFS）
+# iomap 读路径跟踪报告（结合 EROFS）
 
 > 源码基线：`linux-stable`，HEAD `07aa4b02beee`（`7.4.0-rc6-00040-g07aa4b02beee`）
 > 内核：bzImage #26，QEMU 6.2.0，8 GiB / 4 vCPU，`console=ttyS0 rdinit=/init`
 > 测试镜像：`chunk.erofs`（`--chunksize=4096`，chunk-based）、`test.erofs`（flat）
-
 ---
+
+## 0. 测试命令
+```
+# iomap 读路径跟踪命令序列（busybox sh 顺序执行）
+mkdir -p /host
+mount -t 9p -o trans=virtio,version=9p2000.L host /host
+mkdir -p /mnt/c /mnt/f
+
+mount -t erofs /dev/vdb /mnt/c
+mount -t erofs /dev/vdc /mnt/f
+
+ls -l /mnt/c /mnt/f
+
+dd if=/mnt/c/sparse16k of=/dev/null bs=16384 count=1
+
+cat /mnt/f/tiny23 > /dev/null
+
+dd if=/mnt/f/big1m of=/dev/null bs=65536 count=1
+```
 
 ## 1. `read_iter` 完整执行过程
 
