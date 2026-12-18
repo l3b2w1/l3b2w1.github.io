@@ -638,25 +638,7 @@ __x64_sys_read
 
 ---
 
-## 8. struct iomap 全字段演变（补测，bzImage #27）
-
-前一版日志只打印了 `iomap{off,len,type,addr,flags}` 与 `src{type}`。
-本轮新增宏 `IOMAPDBG_IMAPS(tag, im, sm)`（`include/linux/iomap.h:20`），
-一次打印 dst 与 src 两个 `struct iomap` 的全部字段：
-`addr / offset / length / type / flags / bdev / dax_dev / inline_data / private / validity_cookie`。
-
-新增调用点（行号为插桩后）：
-
-| 文件:行号                    | 标签               | 时机                                         |
-| ---------------------------- | ------------------ | -------------------------------------------- |
-| `fs/iomap/iter.c:160`        | `iter.enter`       | 进入 `iomap_iter()`，尚未调 next             |
-| `fs/iomap/iter.c:49`         | `done`             | `iomap_iter_done()` 设置 `iter_start_pos` 后 |
-| `fs/iomap/iter.c:120`        | `continue.cleared` | `iomap_iter_continue()` 两次 `memset` 之后   |
-| `include/linux/iomap.h:412`  | `next.after_begin` | `iomap_iter_next()` 的 `begin()` 返回后      |
-| `fs/erofs/data.c:376`        | `erofs.begin`      | `erofs_iomap_begin()` 填完字段后             |
-| `fs/erofs/data.c:397`        | `erofs.end`        | `erofs_iomap_end()` 结算时                   |
-| `fs/iomap/buffered-io.c:589` | `folio`            | `iomap_read_folio_iter()` 处理每个 folio 时  |
-| `fs/iomap/iter.c:179`        | `iter.exit`        | `iomap_iter()` 退出前                        |
+## 8. struct iomap 全字段演变
 
 #### 8.1 `sparse16k`（ino=45）实测字段变化
 
