@@ -12,12 +12,14 @@ tags:
 
 # iomap 读路径跟踪报告（结合 EROFS）
 
-> 源码基线：`linux-stable`，HEAD `07aa4b02beee`（`7.4.0-rc6-00040-g07aa4b02beee`）
-> 内核：bzImage #26，QEMU 6.2.0，8 GiB / 4 vCPU，`console=ttyS0 rdinit=/init`
+> 源码基线：`linux-stable`，HEAD `07aa4b02beee`（`7.4.0-rc6-00040-g07aa4b02beee`）  
+> 内核：bzImage #26，QEMU 6.2.0，8 GiB / 4 vCPU，`console=ttyS0 rdinit=/init`   
 > 测试镜像：`chunk.erofs`（`--chunksize=4096`，chunk-based）、`test.erofs`（flat）
+
 ---
 
 ## 0. 测试命令
+
 ```
 # iomap 读路径跟踪命令序列（busybox sh 顺序执行）
 mkdir -p /host
@@ -161,10 +163,12 @@ do_syscall_64
 entry_SYSCALL_64_after_hwframe
 ```
 
-要点：`erofs_iomap_next` 是 `DEFINE_IOMAP_ITER_NEXT_END(erofs_iomap_next,
-erofs_iomap_begin, erofs_iomap_end)` 生成的统一入口；`iomap_iter()` 通过函数指针调用它；
-它内联调用 `iomap_iter_next()`，由后者依次完成「end 结算上一段 → continue 判定 →
-begin 取下一段」。因此 begin / end 都发生在 `iomap_iter_next()` 内部。
+`erofs_iomap_next` 是 `DEFINE_IOMAP_ITER_NEXT_END(erofs_iomap_next,
+erofs_iomap_begin, erofs_iomap_end)` 生成的统一入口；   
+
+`iomap_iter()` 通过函数指针调用它；它内联调用 `iomap_iter_next()`，  
+
+由后者依次完成「end 结算上一段 → continue 判定 →begin 取下一段」。因此 begin / end 都发生在 `iomap_iter_next()` 内部。
 
 ---
 
@@ -194,97 +198,99 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 
 ###### 第 1 次迭代：文件 [0,4096) → 磁盘 [0x103000,0x104000)
 
-| 阶段 | 字段变化 |
+| 阶段        | 字段变化                                                                                                        |
 | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| enter | `pos=0 len=16384 start=0 status=0 flags=0` |
-| next 进入 | 当前 `iomap{off=0,len=0}` |
-| EROFS begin | 入参 `offset=0 length=16384` |
-| map | `m_la=0 m_llen=4096 m_flags=0x1 m_pa=0x103000` |
-| begin 产出 | `iomap{offset=0,length=4096,type=2(MAPPED),addr=0x103000}` |
-| next 返回 | `ret=1` |
-| done | `iter_start_pos = pos = 0` |
-| folio 处理 | `iter{pos=0,len=16384}`，`folio{pos=0,size=4096}`，`length=4096` |
-| adjust | `poff=0 plen=4096` |
-| 分支 | READ：`pos=0 plen=4096 iomap.addr=0x103000` |
-| 分配 bio | 新建 bio#1：`bio_alloc_bioset()` + `bio_add_folio_nofail()`，起始扇区 `(0x103000 + 0 - 0) >> 9 = 0x818`（2072） |
-| 提交 bio | `submit_bio(bio#1)`：`iomap_read_folio_iter` 返回后，`iomap_readahead` 循环内经 `ctx->ops->submit_read` 提交 |
-| advance | `count=4096`：`pos 0→4096`，`len 16384→12288` |
+| enter       | `pos=0 len=16384 start=0 status=0 flags=0`                                                                      |
+| next 进入   | 当前 `iomap{off=0,len=0}`                                                                                       |
+| EROFS begin | 入参 `offset=0 length=16384`                                                                                    |
+| map         | `m_la=0 m_llen=4096 m_flags=0x1 m_pa=0x103000`                                                                  |
+| begin 产出  | `iomap{offset=0,length=4096,type=2(MAPPED),addr=0x103000}`                                                      |
+| next 返回   | `ret=1`                                                                                                         |
+| done        | `iter_start_pos = pos = 0`                                                                                      |
+| folio 处理  | `iter{pos=0,len=16384}`，`folio{pos=0,size=4096}`，`length=4096`                                                |
+| adjust      | `poff=0 plen=4096`                                                                                              |
+| 分支        | READ：`pos=0 plen=4096 iomap.addr=0x103000`                                                                     |
+| 分配 bio    | 新建 bio#1：`bio_alloc_bioset()` + `bio_add_folio_nofail()`，起始扇区 `(0x103000 + 0 - 0) >> 9 = 0x818`（2072） |
+| 提交 bio    | `submit_bio(bio#1)`：`iomap_read_folio_iter` 返回后，`iomap_readahead` 循环内经 `ctx->ops->submit_read` 提交    |
+| advance     | `count=4096`：`pos 0→4096`，`len 16384→12288`                                                                   |
 
-本段映射：文件偏移 `[0,4096)` ↔ 磁盘字节 `[0x103000,0x104000)` =
-`[1060864,1064960)`，扇区 `[0x818,0x820)`，长度 4096 字节。
+本段映射：文件偏移 `[0,4096)` ↔ 磁盘字节 `[0x103000,0x104000)` =`[1060864,1064960)`，扇区 `[0x818,0x820)`，长度 4096 字节。
 
 ###### 第 2 次迭代：文件 [4096,8192) → HOLE（不读盘）
 
-| 阶段 | 字段变化 |
+| 阶段        | 字段变化                                                                               |
 | ----------- | -------------------------------------------------------------------------------------- |
-| enter | `pos=4096 len=12288 start=0`，`iomap` 仍为第 1 次映射 |
-| EROFS end | `pos=0 length=4096 written=4096`，释放第 1 段 |
-| continue | `stale=0 advanced=4096 status=0 iter.len=12288 → ret=1`；随后 `memset(iomap/srcmap,0)` |
-| EROFS begin | 入参 `offset=4096 length=12288` |
-| map | `m_la=4096 m_llen=4096 m_flags=0x0`（HOLE） |
-| begin 产出 | `iomap{offset=4096,length=4096,type=0(HOLE),addr=0xffffffffffffffff}` |
-| done | `iter_start_pos = 4096` |
-| folio 处理 | `folio{pos=4096,size=4096}`，`length=4096` |
-| adjust | `poff=0 plen=4096` |
-| 分支 | ZERO：`folio_zero_range()` 填零，`set_range_uptodate()`；不提交 bio |
-| advance | `count=4096`：`pos 4096→8192`，`len 12288→8192` |
+| enter       | `pos=4096 len=12288 start=0`，`iomap` 仍为第 1 次映射                                  |
+| EROFS end   | `pos=0 length=4096 written=4096`，释放第 1 段                                          |
+| continue    | `stale=0 advanced=4096 status=0 iter.len=12288 → ret=1`；随后 `memset(iomap/srcmap,0)` |
+| EROFS begin | 入参 `offset=4096 length=12288`                                                        |
+| map         | `m_la=4096 m_llen=4096 m_flags=0x0`（HOLE）                                            |
+| begin 产出  | `iomap{offset=4096,length=4096,type=0(HOLE),addr=0xffffffffffffffff}`                  |
+| done        | `iter_start_pos = 4096`                                                                |
+| folio 处理  | `folio{pos=4096,size=4096}`，`length=4096`                                             |
+| adjust      | `poff=0 plen=4096`                                                                     |
+| 分支        | ZERO：`folio_zero_range()` 填零，`set_range_uptodate()`；不提交 bio                    |
+| advance     | `count=4096`：`pos 4096→8192`，`len 12288→8192`                                        |
 
-本段映射：文件偏移 `[4096,8192)` ↔ HOLE（`addr=IOMAP_NULL_ADDR=-1`），
-长度 4096 字节，仅内存填零，磁盘无 I/O。
+本段映射：文件偏移 `[4096,8192)` ↔ HOLE（`addr=IOMAP_NULL_ADDR=-1`），长度 4096 字节，仅内存填零，磁盘无 I/O。
 
 ###### 第 3 次迭代：文件 [8192,16384) → 磁盘 [0x104000,0x106000)
 
-| 阶段 | 字段变化 |
+| 阶段        | 字段变化                                                                                                             |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| enter | `pos=8192 len=8192 start=4096` |
-| EROFS end | `pos=4096 length=4096 written=4096` |
-| continue | `advanced=4096 → ret=1` |
-| EROFS begin | 入参 `offset=8192 length=8192` |
-| map | `m_la=8192 m_llen=8192 m_flags=0x1 m_pa=0x104000`（两个 chunk 合并） |
-| begin 产出 | `iomap{offset=8192,length=8192,type=2,addr=0x104000}` |
-| done | `iter_start_pos = 8192` |
-| folio 8192 | `iter{pos=8192,len=8192}`，`folio{8192,4096}`，`length=4096` |
-| 分支 | READ：`addr=0x104000`，扇区 `(0x104000+8192-8192)>>9 = 0x820` |
-| 分配 bio | 新建 bio#2：`bio_alloc_bioset()` + `bio_add_folio_nofail()`，起始扇区 0x820；此时不提交 |
-| advance | `pos 8192→12288`，`len 8192→4096` |
-| folio 12288 | `iter{pos=12288,len=4096}`，`folio{12288,4096}`，`length=4096` |
-| 分支 | READ：`addr=0x104000`，扇区 `(0x104000+12288-8192)>>9 = 0x828` |
-| 追加 bio | 复用 bio#2：`bio_add_folio()` 成功（`bio_end_sector` 0x828 与当前扇区相接、`iomap_bio_has_room()` 通过），不新建 bio |
-| 提交 bio | `submit_bio(bio#2)`：一次提交 folio2+folio3 共 8 KiB（扇区 0x820~0x83F） |
-| advance | `pos 12288→16384`，`len 4096→0` |
+| enter       | `pos=8192 len=8192 start=4096`                                                                                       |
+| EROFS end   | `pos=4096 length=4096 written=4096`                                                                                  |
+| continue    | `advanced=4096 → ret=1`                                                                                              |
+| EROFS begin | 入参 `offset=8192 length=8192`                                                                                       |
+| map         | `m_la=8192 m_llen=8192 m_flags=0x1 m_pa=0x104000`（两个 chunk 合并）                                                 |
+| begin 产出  | `iomap{offset=8192,length=8192,type=2,addr=0x104000}`                                                                |
+| done        | `iter_start_pos = 8192`                                                                                              |
+| folio 8192  | `iter{pos=8192,len=8192}`，`folio{8192,4096}`，`length=4096`                                                         |
+| 分支        | READ：`addr=0x104000`，扇区 `(0x104000+8192-8192)>>9 = 0x820`                                                        |
+| 分配 bio    | 新建 bio#2：`bio_alloc_bioset()` + `bio_add_folio_nofail()`，起始扇区 0x820；此时不提交                              |
+| advance     | `pos 8192→12288`，`len 8192→4096`                                                                                    |
+| folio 12288 | `iter{pos=12288,len=4096}`，`folio{12288,4096}`，`length=4096`                                                       |
+| 分支        | READ：`addr=0x104000`，扇区 `(0x104000+12288-8192)>>9 = 0x828`                                                       |
+| 追加 bio    | 复用 bio#2：`bio_add_folio()` 成功（`bio_end_sector` 0x828 与当前扇区相接、`iomap_bio_has_room()` 通过），不新建 bio |
+| 提交 bio    | `submit_bio(bio#2)`：一次提交 folio2+folio3 共 8 KiB（扇区 0x820~0x83F）                                             |
+| advance     | `pos 12288→16384`，`len 4096→0`                                                                                      |
 
-同一段 `iomap{off=8192,len=8192}` 被两个 folio 复用，中间不再调用
-`erofs_iomap_begin()`；`iomap_sector()` 用各自的 `pos` 现算扇区号。两个 folio 的数据合并进同一个 bio#2 提交：folio2 先 `bio_alloc_bioset()` 新建 bio 并挂起，folio3 满足 `bio_end_sector` 相接、`iomap_bio_has_room()`、`bio_add_folio()` 三个条件后追加进同一 bio，随后一次 `iomap_bio_submit_read()` 提交（8 KiB）。
+同一段 `iomap{off=8192,len=8192}` 被两个 folio 复用，中间不再调用`erofs_iomap_begin()`；  `iomap_sector()` 用各自的 `pos` 现算扇区号。    
 
-本段映射：文件偏移 `[8192,16384)` ↔ 磁盘字节 `[0x104000,0x106000)` =
-`[1064960,1073152)`，扇区 `[0x820,0x840)`，长度 8192 字节。
+两个 folio 的数据合并进同一个 bio#2 提交：  
+
+folio2 先 `bio_alloc_bioset()` 新建 bio 并挂起，folio3 满足 `bio_end_sector` 相接、`iomap_bio_has_room()`、`bio_add_folio()` 三个条件后追加进同一 bio，  
+
+随后一次 `iomap_bio_submit_read()` 提交（8 KiB）。
+
+本段映射：文件偏移 `[8192,16384)` ↔ 磁盘字节 `[0x104000,0x106000)` =`[1064960,1073152)`，扇区 `[0x820,0x840)`，长度 8192 字节。
 
 ###### 第 4 次进入 `iomap_iter()`：退出（ret=0）
 
-| 阶段 | 字段变化 |
+| 阶段       | 字段变化                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
-| enter | `pos=16384 len=0 start=8192` |
-| EROFS end | `pos=8192 length=8192 written=8192`（第 3 段结算） |
-| continue | `advanced=8192 iter.len=0 → ret=0` |
-| after next | `ret=0` |
-| exit | `pos=16384 len=0 start=8192`；`iomap` **保留第 3 段映射**（`off=8192 len=8192 type=2 addr=0x104000`） |
+| enter      | `pos=16384 len=0 start=8192`                                                                          |
+| EROFS end  | `pos=8192 length=8192 written=8192`（第 3 段结算）                                                    |
+| continue   | `advanced=8192 iter.len=0 → ret=0`                                                                    |
+| after next | `ret=0`                                                                                               |
+| exit       | `pos=16384 len=0 start=8192`；`iomap` **保留第 3 段映射**（`off=8192 len=8192 type=2 addr=0x104000`） |
 
 #### 2.3 迭代字段变化总表
 
-| 字段 | 初始值 | 第 1 次后 | 第 2 次后 | 第 3 次后 | 退出值 | 更新位置 |
-| ---------------- | ----------- | --------- | ------------------ | --------- | -------- | --------------------------------------------------- |
-| `iomap_iter.pos` | 0 | 4096 | 8192 | 16384 | 16384 | `iomap_iter_advance()` |
-| `iomap_iter.len` | 16384 | 12288 | 8192 | 0 | 0 | 同上 |
-| `iomap_iter.iter_start_pos` | 0 | 0 | 4096 | 8192 | 8192 | `iomap_iter_done()` |
-| `iomap_iter.status` | 0 | 0 | 0 | 0 | 0 | `iomap_iter()` 每次 `next()` 后清零 |
-| `iomap_iter.flags` | 0 | 0 | 0 | 0 | 0 | 全程不变（EROFS 只读） |
-| `iomap_iter.iomap.offset` | 0 | 0 | 4096 | 8192 | 8192 | `erofs_iomap_begin()` |
-| `iomap_iter.iomap.length` | 0 | 4096 | 4096 | 8192 | 8192 | 同上 |
-| `iomap_iter.iomap.type` | 0 | 2 | 0 | 2 | 2 | 同上 |
-| `iomap_iter.iomap.addr` | 0 | 0x103000 | 0xffffffffffffffff | 0x104000 | 0x104000 | 同上 |
-| `iomap_iter.srcmap` | 全 0 | 全 0 | 全 0 | 全 0 | 全 0 | 从未写入 |
-| `iomap_iter.fbatch` | NULL | NULL | NULL | NULL | NULL | 读路径不使用 |
-| `iomap_iter.private` | `&iter_ctx` | 不变 | 不变 | 不变 | 不变 | 构造时指定 |
+| 字段                        | 初始值      | 第 1 次后 | 第 2 次后          | 第 3 次后 | 退出值   | 更新位置                            |
+| --------------------------- | ----------- | --------- | ------------------ | --------- | -------- | ----------------------------------- |
+| `iomap_iter.pos`            | 0           | 4096      | 8192               | 16384     | 16384    | `iomap_iter_advance()`              |
+| `iomap_iter.len`            | 16384       | 12288     | 8192               | 0         | 0        | 同上                                |
+| `iomap_iter.iter_start_pos` | 0           | 0         | 4096               | 8192      | 8192     | `iomap_iter_done()`                 |
+| `iomap_iter.status`         | 0           | 0         | 0                  | 0         | 0        | `iomap_iter()` 每次 `next()` 后清零 |
+| `iomap_iter.flags`          | 0           | 0         | 0                  | 0         | 0        | 全程不变（EROFS 只读）              |
+| `iomap_iter.iomap.offset`   | 0           | 0         | 4096               | 8192      | 8192     | `erofs_iomap_begin()`               |
+| `iomap_iter.iomap.length`   | 0           | 4096      | 4096               | 8192      | 8192     | 同上                                |
+| `iomap_iter.iomap.type`     | 0           | 2         | 0                  | 2         | 2        | 同上                                |
+| `iomap_iter.iomap.addr`     | 0           | 0x103000  | 0xffffffffffffffff | 0x104000  | 0x104000 | 同上                                |
+| `iomap_iter.srcmap`         | 全 0        | 全 0      | 全 0               | 全 0      | 全 0     | 从未写入                            |
+| `iomap_iter.fbatch`         | NULL        | NULL      | NULL               | NULL      | NULL     | 读路径不使用                        |
+| `iomap_iter.private`        | `&iter_ctx` | 不变      | 不变               | 不变      | 不变     | 构造时指定                          |
 
 #### 2.4 地址映射汇总
 
@@ -563,6 +569,7 @@ syscall → vfs_read → erofs_file_read_iter → filemap_read
 ```
 
 #### 6.12 全栈（折叠）
+
 ```
 __x64_sys_read ×1
 └─ ksys_read ×1
@@ -620,6 +627,7 @@ __x64_sys_read ×1
          │                                   └─ virtblk_add_req_batch ×1
          └─ (filemap_read 尾部) folio_mark_accessed / handle_mm_fault ×3 / touch_atime
 ```
+
 ---
 
 ## 7. 结论
