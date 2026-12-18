@@ -1,4 +1,16 @@
-# iomap 读路径跟踪报告（结合 EROFS）
+---
+layout:     post
+title:      IOMAP 读路径跟踪
+subtitle:   
+date:       2026-12-17
+author:     icecube
+header-img: img/bluelinux.jpg
+catalog: true
+tags:
+  - fs
+---
+
+# 04 · iomap 读路径跟踪报告（结合 EROFS）
 
 > 源码基线：`linux-stable`，HEAD `07aa4b02beee`（`7.4.0-rc6-00040-g07aa4b02beee`）
 > 内核：bzImage #26，QEMU 6.2.0，8 GiB / 4 vCPU，`console=ttyS0 rdinit=/init`
