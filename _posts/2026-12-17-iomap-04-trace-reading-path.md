@@ -562,6 +562,64 @@ syscall → vfs_read → erofs_file_read_iter → filemap_read
   → filemap_read 拷贝（3 次用户页缺页）→ touch_atime → 返回
 ```
 
+### 6.12 全栈（折叠）
+```
+__x64_sys_read ×1
+└─ ksys_read ×1
+   └─ vfs_read ×1
+      └─ erofs_file_read_iter ×1            * f_op->read_iter
+         ├─ filemap_read ×1
+         │  └─ filemap_get_pages ×1
+         │     ├─ filemap_get_read_batch ×3
+         │     └─ page_cache_sync_ra ×1
+         │        └─ page_cache_ra_order ×1
+         │           └─ do_page_cache_ra ×1
+         │              └─ page_cache_ra_unbounded ×1
+         │                 ├─ filemap_alloc_folio_noprof ×4
+         │                 ├─ filemap_add_folio ×4
+         │                 └─ read_pages ×1
+         │                    ├─ blk_start_plug ×1
+         │                    ├─ erofs_readahead ×1     * a_ops->readahead
+         │                    │  ├─ erofs_real_inode ×1
+         │                    │  └─ iomap_readahead ×1
+         │                    │     ├─ iomap_iter ×4
+         │                    │     │  └─ erofs_iomap_next ×4       * next 回调
+         │                    │     │     ├─ iomap_iter_continue ×3
+         │                    │     │     │  └─ (内联 end 回调 -> erofs_iomap_end ×3)
+         │                    │     │     └─ erofs_iomap_begin ×3   * begin 回调
+         │                    │     │        ├─ erofs_map_blocks ×3
+         │                    │     │        │  └─ erofs_read_metabuf ×3
+         │                    │     │        │     └─ erofs_bread ×3
+         │                    │     │        └─ erofs_map_dev ×2
+         │                    │     ├─ iomap_read_folio_iter ×4     (iomap_readahead_iter 内联)
+         │                    │     │  ├─ iomap_adjust_read_range ×4
+         │                    │     │  ├─ iomap_iter_advance ×8
+         │                    │     │  ├─ iomap_bio_read_folio_range ×3  * ctx->ops->read_folio_range
+         │                    │     │  │  ├─ bio_alloc_bioset ×2
+         │                    │     │  │  ├─ bio_add_folio_nofail ×2
+         │                    │     │  │  └─ bio_add_folio ×1
+         │                    │     │  └─ iomap_set_range_uptodate ×1
+         │                    │     ├─ iomap_bio_submit_read ×2    * ctx->ops->submit_read
+         │                    │     │  └─ submit_bio ×2
+         │                    │     │     └─ submit_bio_noacct ×2
+         │                    │     │        └─ submit_bio_noacct_nocheck ×2
+         │                    │     │           └─ __submit_bio ×2
+         │                    │     │              └─ blk_mq_submit_bio ×2
+         │                    │     │                 ├─ blk_attempt_plug_merge ×1
+         │                    │     │                 ├─ blk_mq_sched_bio_merge ×1
+         │                    │     │                 ├─ __blk_mq_alloc_requests ×1
+         │                    │     │                 └─ blk_add_rq_to_plug ×1
+         │                    │     ├─ iomap_read_end ×1
+         │                    │     └─ (while 循环)
+         │                    └─ blk_finish_plug ×1
+         │                       └─ __blk_flush_plug ×1
+         │                          └─ blk_mq_flush_plug_list ×1
+         │                             └─ blk_mq_dispatch_queue_requests ×1
+         │                                └─ virtio_queue_rqs ×1
+         │                                   ├─ virtblk_prep_rq.isra.0 ×1
+         │                                   └─ virtblk_add_req_batch ×1
+         └─ (filemap_read 尾部) folio_mark_accessed / handle_mm_fault ×3 / touch_atime
+```
 ---
 
 ## 7. 结论
