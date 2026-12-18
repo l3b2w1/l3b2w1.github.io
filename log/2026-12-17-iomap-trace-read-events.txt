@@ -1,0 +1,665 @@
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=8 pos=0 len=4096 start=0 status=0 flags=0x4 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=8 pos=0 len=4096 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=4096,type=2,addr=0x9e97000,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x9e97000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5a00 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=4096 | iomap{off=0,len=4096,type=2,addr=0x9e97000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x9e97000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5a00 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=4096 iter_start_pos=0 | iomap{off=0,len=4096,type=2,addr=0x9e97000,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=4096 start=0 | iomap{off=0,len=4096,type=2,addr=0x9e97000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x9e97000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5a00 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=8 pos=0 len=4096 start=0 status=0 flags=0x4 | iomap{off=0,len=4096,type=2,addr=0x9e97000,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x9e97000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5a00 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=8 pos=0 len=4096 start=0 | cur iomap{off=0,len=4096,type=2,addr=0x9e97000} src{type=0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=0 status=0 iter.len=4096 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=0 len=4096 | iomap{off=0,len=4096,type=2,addr=0x9e97000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=0 len=4096 start=0 | iomap{off=0,len=4096,type=2,addr=0x9e97000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x9e97000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5a00 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:445 erofs_read_folio: erofs_read_folio: ino=36 folio_pos=0 folio_size=4096
+IOMAPDBG fs/iomap/buffered-io.c:682 iomap_read_folio: iomap_read_folio: ino=36 folio_pos=0 folio_size=4096 -> iter{pos=0,len=4096}
+IOMAPDBG fs/iomap/iter.c:148 iomap_iter: iomap_iter (iomap next) call stack:
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=0 len=4096 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:375 iomap_iter_next: iomap_iter_next (iomap next) call stack:
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=0 len=4096 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG fs/erofs/data.c:309 erofs_iomap_begin: erofs_iomap_begin call stack:
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=36 offset=0 length=4096 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=36 m_la=0 m_llen=102 m_flags=0x3 m_pa=0x4a0 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=36 -> iomap{offset=0,len=102,type=4,addr=0x4a0,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=4096 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=4096 iter_start_pos=0 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=4096 start=0 | iomap{off=0,len=102,type=4,addr=0x4a0}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:575 iomap_read_folio_iter: branch INLINE: pos=0 len=102 iomap.off=0
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=102 pos=0->102 len=4096->3994
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=102 len=3994 start=0 status=0 flags=0x0 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=102 len=3994 start=0 | cur iomap{off=0,len=102,type=4,addr=0x4a0} src{type=0}
+IOMAPDBG fs/erofs/data.c:389 erofs_iomap_end: erofs_iomap_end call stack: @[ 9.630560] CPU: 0 UID: 0 PID: 108 Comm: ls Not tainted 7.4.0-rc6-00040-g07aa4b02beee-dirty #27 PREEMPT(lazy)
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=36 pos=0 length=102 written=102 flags=0x0 iomap{type=4,off=0,len=102,addr=0x4a0}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=ffff8a9e413464a0 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:106 iomap_iter_continue: iomap_iter_continue (iomap end/continue) call stack: d[ 9.630608] CPU: 0 UID: 0 PID: 108 Comm: ls Not tainted 7.4.0-rc6-00040-g07aa4b02beee-dirty #27 PREEMPT(lazy)
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=102 status=0 iter.len=3994 -> ret=1
+IOMAPDBG fs/iomap/iter.c:120 iomap_iter_continue: continue.cleared: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=36 offset=102 length=3994 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=36 m_la=102 m_llen=3994 m_flags=0x0 m_pa=0x0 m_deviceid=0 ret=0
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=102 len=3994 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=102 len=3994 iter_start_pos=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=102 len=3994 start=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=36 iter{pos=102,len=3994} iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff} folio{pos=0,size=4096} length=3994
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=36 pos=102 length=3994 -> poff=102 plen=3994
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=102->102 len=3994->3994
+IOMAPDBG fs/iomap/buffered-io.c:623 iomap_read_folio_iter: branch ZERO: pos=102 poff=102 plen=3994
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=3994 pos=102->4096 len=3994->0
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=4096 len=0 start=102 status=0 flags=0x0 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=4096 len=0 start=102 | cur iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=36 pos=102 length=3994 written=3994 flags=0x0 iomap{type=0,off=102,len=3994,addr=0xffffffffffffffff}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=3994 status=0 iter.len=0 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=4096 len=0 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=4096 len=0 start=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:445 erofs_read_folio: erofs_read_folio: ino=36 folio_pos=0 folio_size=4096
+IOMAPDBG fs/iomap/buffered-io.c:682 iomap_read_folio: iomap_read_folio: ino=36 folio_pos=0 folio_size=4096 -> iter{pos=0,len=4096}
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=0 len=4096 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=0 len=4096 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=36 offset=0 length=4096 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=36 m_la=0 m_llen=102 m_flags=0x3 m_pa=0x4a0 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=36 -> iomap{offset=0,len=102,type=4,addr=0x4a0,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=4096 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=4096 iter_start_pos=0 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=4096 start=0 | iomap{off=0,len=102,type=4,addr=0x4a0}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:575 iomap_read_folio_iter: branch INLINE: pos=0 len=102 iomap.off=0
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=102 pos=0->102 len=4096->3994
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=102 len=3994 start=0 status=0 flags=0x0 | iomap{off=0,len=102,type=4,addr=0x4a0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=102 len=3994 start=0 | cur iomap{off=0,len=102,type=4,addr=0x4a0} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=36 pos=0 length=102 written=102 flags=0x0 iomap{type=4,off=0,len=102,addr=0x4a0}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x4a0 offset=0 length=102 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e434844a0 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=102 status=0 iter.len=3994 -> ret=1
+IOMAPDBG fs/iomap/iter.c:120 iomap_iter_continue: continue.cleared: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=36 offset=102 length=3994 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=36 m_la=102 m_llen=3994 m_flags=0x0 m_pa=0x0 m_deviceid=0 ret=0
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=102 len=3994 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=102 len=3994 iter_start_pos=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=102 len=3994 start=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=36 iter{pos=102,len=3994} iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff} folio{pos=0,size=4096} length=3994
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=36 pos=102 length=3994 -> poff=102 plen=3994
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=102->102 len=3994->3994
+IOMAPDBG fs/iomap/buffered-io.c:623 iomap_read_folio_iter: branch ZERO: pos=102 poff=102 plen=3994
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=3994 pos=102->4096 len=3994->0
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=36 pos=4096 len=0 start=102 status=0 flags=0x0 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=36 pos=4096 len=0 start=102 | cur iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=36 pos=102 length=3994 written=3994 flags=0x0 iomap{type=0,off=102,len=3994,addr=0xffffffffffffffff}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=3994 status=0 iter.len=0 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=4096 len=0 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=4096 len=0 start=102 | iomap{off=102,len=3994,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=102 length=3994 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:486 erofs_file_read_iter: erofs_file_read_iter: ino=45 ki_pos=0 count=16384 ki_flags=0x0
+IOMAPDBG fs/erofs/data.c:469 erofs_readahead: erofs_readahead: ino=45 rac_pos=0 rac_len=16384 nr=4
+IOMAPDBG fs/iomap/buffered-io.c:765 iomap_readahead: iomap_readahead: ino=45 pos=0 len=16384 nr=4 -> iter{pos=0,len=16384}
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=45 pos=0 len=16384 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=45 pos=0 len=16384 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=45 offset=0 length=16384 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=45 m_la=0 m_llen=4096 m_flags=0x1 m_pa=0x103000 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=45 -> iomap{offset=0,len=4096,type=2,addr=0x103000,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=4096,type=2,addr=0x103000,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=16384 | iomap{off=0,len=4096,type=2,addr=0x103000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=16384 iter_start_pos=0 | iomap{off=0,len=4096,type=2,addr=0x103000,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=16384 start=0 | iomap{off=0,len=4096,type=2,addr=0x103000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=45 iter{pos=0,len=16384} iomap{off=0,len=4096,type=2,addr=0x103000} folio{pos=0,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=45 pos=0 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=0->0 len=16384->16384
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=0 poff=0 plen=4096 iomap.addr=0x103000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=0->4096 len=16384->12288
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=45 pos=4096 len=12288 start=0 status=0 flags=0x0 | iomap{off=0,len=4096,type=2,addr=0x103000,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=45 pos=4096 len=12288 start=0 | cur iomap{off=0,len=4096,type=2,addr=0x103000} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=45 pos=0 length=4096 written=4096 flags=0x0 iomap{type=2,off=0,len=4096,addr=0x103000}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x103000 offset=0 length=4096 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=4096 status=0 iter.len=12288 -> ret=1
+IOMAPDBG fs/iomap/iter.c:120 iomap_iter_continue: continue.cleared: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=45 offset=4096 length=12288 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=45 m_la=4096 m_llen=4096 m_flags=0x0 m_pa=0x0 m_deviceid=0 ret=0
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=4096 len=12288 | iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=4096 len=12288 iter_start_pos=4096 | iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=4096 len=12288 start=4096 | iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=45 iter{pos=4096,len=12288} iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff} folio{pos=4096,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=45 pos=4096 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=4096->4096 len=12288->12288
+IOMAPDBG fs/iomap/buffered-io.c:623 iomap_read_folio_iter: branch ZERO: pos=4096 poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=4096->8192 len=12288->8192
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=45 pos=8192 len=8192 start=4096 status=0 flags=0x0 | iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=45 pos=8192 len=8192 start=4096 | cur iomap{off=4096,len=4096,type=0,addr=0xffffffffffffffff} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=45 pos=4096 length=4096 written=4096 flags=0x0 iomap{type=0,off=4096,len=4096,addr=0xffffffffffffffff}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0xffffffffffffffff offset=4096 length=4096 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=4096 status=0 iter.len=8192 -> ret=1
+IOMAPDBG fs/iomap/iter.c:120 iomap_iter_continue: continue.cleared: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=45 offset=8192 length=8192 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=45 m_la=8192 m_llen=8192 m_flags=0x1 m_pa=0x104000 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=45 -> iomap{offset=8192,len=8192,type=2,addr=0x104000,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=8192 len=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=8192 len=8192 iter_start_pos=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=8192 len=8192 start=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=45 iter{pos=8192,len=8192} iomap{off=8192,len=8192,type=2,addr=0x104000} folio{pos=8192,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=45 pos=8192 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=8192->8192 len=8192->8192
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=8192 poff=0 plen=4096 iomap.addr=0x104000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=8192->12288 len=8192->4096
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=45 iter{pos=12288,len=4096} iomap{off=8192,len=8192,type=2,addr=0x104000} folio{pos=12288,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=45 pos=12288 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=12288->12288 len=4096->4096
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=12288 poff=0 plen=4096 iomap.addr=0x104000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=12288->16384 len=4096->0
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=45 pos=16384 len=0 start=8192 status=0 flags=0x0 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=45 pos=16384 len=0 start=8192 | cur iomap{off=8192,len=8192,type=2,addr=0x104000} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=45 pos=8192 length=8192 written=8192 flags=0x0 iomap{type=2,off=8192,len=8192,addr=0x104000}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=8192 status=0 iter.len=0 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=16384 len=0 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=16384 len=0 start=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40d54400 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:486 erofs_file_read_iter: erofs_file_read_iter: ino=73 ki_pos=0 count=4096 ki_flags=0x0
+IOMAPDBG fs/erofs/data.c:469 erofs_readahead: erofs_readahead: ino=73 rac_pos=0 rac_len=4096 nr=1
+IOMAPDBG fs/iomap/buffered-io.c:765 iomap_readahead: iomap_readahead: ino=73 pos=0 len=4096 nr=1 -> iter{pos=0,len=4096}
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=73 pos=0 len=4096 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=73 pos=0 len=4096 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=73 offset=0 length=4096 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=73 m_la=0 m_llen=24 m_flags=0x3 m_pa=0x940 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=73 -> iomap{offset=0,len=24,type=4,addr=0x940,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=24,type=4,addr=0x940,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=4096 | iomap{off=0,len=24,type=4,addr=0x940,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=4096 iter_start_pos=0 | iomap{off=0,len=24,type=4,addr=0x940,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=4096 start=0 | iomap{off=0,len=24,type=4,addr=0x940}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:575 iomap_read_folio_iter: branch INLINE: pos=0 len=24 iomap.off=0
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=24 pos=0->24 len=4096->4072
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=73 pos=24 len=4072 start=0 status=0 flags=0x0 | iomap{off=0,len=24,type=4,addr=0x940,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=73 pos=24 len=4072 start=0 | cur iomap{off=0,len=24,type=4,addr=0x940} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=73 pos=0 length=24 written=24 flags=0x0 iomap{type=4,off=0,len=24,addr=0x940}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x940 offset=0 length=24 type=4 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=ffff8a9e43484940 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=24 status=0 iter.len=4072 -> ret=1
+IOMAPDBG fs/iomap/iter.c:120 iomap_iter_continue: continue.cleared: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=73 offset=24 length=4072 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=73 m_la=24 m_llen=4072 m_flags=0x0 m_pa=0x0 m_deviceid=0 ret=0
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=24 len=4072 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=24 len=4072 iter_start_pos=24 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=24 len=4072 start=24 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=73 iter{pos=24,len=4072} iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff} folio{pos=0,size=4096} length=4072
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=73 pos=24 length=4072 -> poff=24 plen=4072
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=24->24 len=4072->4072
+IOMAPDBG fs/iomap/buffered-io.c:623 iomap_read_folio_iter: branch ZERO: pos=24 poff=24 plen=4072
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4072 pos=24->4096 len=4072->0
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=73 pos=4096 len=0 start=24 status=0 flags=0x0 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=73 pos=4096 len=0 start=24 | cur iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=73 pos=24 length=4072 written=4072 flags=0x0 iomap{type=0,off=24,len=4072,addr=0xffffffffffffffff}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=4072 status=0 iter.len=0 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=4096 len=0 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=4096 len=0 start=24 | iomap{off=24,len=4072,type=0,addr=0xffffffffffffffff}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0xffffffffffffffff offset=24 length=4072 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/erofs/data.c:486 erofs_file_read_iter: erofs_file_read_iter: ino=73 ki_pos=24 count=4096 ki_flags=0x0
+IOMAPDBG fs/erofs/data.c:486 erofs_file_read_iter: erofs_file_read_iter: ino=41 ki_pos=0 count=65536 ki_flags=0x0
+IOMAPDBG fs/erofs/data.c:469 erofs_readahead: erofs_readahead: ino=41 rac_pos=0 rac_len=262144 nr=64
+IOMAPDBG fs/iomap/buffered-io.c:765 iomap_readahead: iomap_readahead: ino=41 pos=0 len=262144 nr=64 -> iter{pos=0,len=262144}
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=41 pos=0 len=262144 start=0 status=0 flags=0x0 | iomap{off=0,len=0,type=0,addr=0x0,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x0 offset=0 length=0 type=0 flags=0x0 bdev=0000000000000000 dax=0000000000000000 inline=0000000000000000 priv=0000000000000000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=41 pos=0 len=262144 start=0 | cur iomap{off=0,len=0,type=0,addr=0x0} src{type=0}
+IOMAPDBG fs/erofs/data.c:313 erofs_iomap_begin: erofs_iomap_begin: ino=41 offset=0 length=262144 flags=0x0
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=41 m_la=0 m_llen=1048576 m_flags=0x1 m_pa=0x1000 m_deviceid=0 ret=0
+IOMAPDBG fs/erofs/data.c:371 erofs_iomap_begin: erofs_iomap_begin done: ino=41 -> iomap{offset=0,len=1048576,type=2,addr=0x1000,private=(____ptrval____)} src{type=0}
+IOMAPDBG fs/erofs/data.c:376 erofs_iomap_begin: erofs.begin: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:408 iomap_iter_next: iomap_iter_next after begin: ret=0 | new iomap{off=0,len=1048576,type=2,addr=0x1000,flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:412 iomap_iter_next: next.after_begin: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=1 pos=0 len=262144 | iomap{off=0,len=1048576,type=2,addr=0x1000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:49 iomap_iter_done: done: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:50 iomap_iter_done: done: pos=0 len=262144 iter_start_pos=0 | iomap{off=0,len=1048576,type=2,addr=0x1000,flags=0x0} src{type=0,off=0,len=0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=1 pos=0 len=262144 start=0 | iomap{off=0,len=1048576,type=2,addr=0x1000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=0,len=262144} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=0,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=0 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=0->0 len=262144->262144
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=0 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=0->4096 len=262144->258048
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=4096,len=258048} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=4096,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=4096 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=4096->4096 len=258048->258048
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=4096 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=4096->8192 len=258048->253952
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=8192,len=253952} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=8192,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=8192 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=8192->8192 len=253952->253952
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=8192 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=8192->12288 len=253952->249856
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=12288,len=249856} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=12288,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=12288 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=12288->12288 len=249856->249856
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=12288 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=12288->16384 len=249856->245760
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=16384,len=245760} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=16384,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=16384 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=16384->16384 len=245760->245760
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=16384 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=16384->20480 len=245760->241664
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=20480,len=241664} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=20480,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=20480 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=20480->20480 len=241664->241664
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=20480 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=20480->24576 len=241664->237568
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=24576,len=237568} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=24576,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=24576 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=24576->24576 len=237568->237568
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=24576 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=24576->28672 len=237568->233472
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=28672,len=233472} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=28672,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=28672 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=28672->28672 len=233472->233472
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=28672 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=28672->32768 len=233472->229376
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=32768,len=229376} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=32768,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=32768 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=32768->32768 len=229376->229376
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=32768 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=32768->36864 len=229376->225280
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=36864,len=225280} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=36864,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=36864 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=36864->36864 len=225280->225280
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=36864 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=36864->40960 len=225280->221184
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=40960,len=221184} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=40960,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=40960 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=40960->40960 len=221184->221184
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=40960 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=40960->45056 len=221184->217088
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=45056,len=217088} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=45056,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=45056 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=45056->45056 len=217088->217088
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=45056 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=45056->49152 len=217088->212992
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=49152,len=212992} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=49152,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=49152 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=49152->49152 len=212992->212992
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=49152 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=49152->53248 len=212992->208896
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=53248,len=208896} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=53248,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=53248 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=53248->53248 len=208896->208896
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=53248 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=53248->57344 len=208896->204800
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=57344,len=204800} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=57344,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=57344 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=57344->57344 len=204800->204800
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=57344 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=57344->61440 len=204800->200704
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=61440,len=200704} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=61440,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=61440 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=61440->61440 len=200704->200704
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=61440 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=61440->65536 len=200704->196608
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=65536,len=196608} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=65536,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=65536 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=65536->65536 len=196608->196608
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=65536 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=65536->69632 len=196608->192512
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=69632,len=192512} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=69632,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=69632 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=69632->69632 len=192512->192512
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=69632 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=69632->73728 len=192512->188416
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=73728,len=188416} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=73728,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=73728 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=73728->73728 len=188416->188416
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=73728 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=73728->77824 len=188416->184320
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=77824,len=184320} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=77824,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=77824 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=77824->77824 len=184320->184320
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=77824 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=77824->81920 len=184320->180224
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=81920,len=180224} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=81920,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=81920 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=81920->81920 len=180224->180224
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=81920 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=81920->86016 len=180224->176128
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=86016,len=176128} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=86016,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=86016 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=86016->86016 len=176128->176128
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=86016 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=86016->90112 len=176128->172032
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=90112,len=172032} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=90112,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=90112 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=90112->90112 len=172032->172032
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=90112 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=90112->94208 len=172032->167936
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=94208,len=167936} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=94208,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=94208 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=94208->94208 len=167936->167936
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=94208 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=94208->98304 len=167936->163840
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=98304,len=163840} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=98304,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=98304 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=98304->98304 len=163840->163840
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=98304 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=98304->102400 len=163840->159744
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=102400,len=159744} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=102400,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=102400 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=102400->102400 len=159744->159744
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=102400 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=102400->106496 len=159744->155648
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=106496,len=155648} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=106496,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=106496 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=106496->106496 len=155648->155648
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=106496 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=106496->110592 len=155648->151552
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=110592,len=151552} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=110592,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=110592 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=110592->110592 len=151552->151552
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=110592 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=110592->114688 len=151552->147456
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=114688,len=147456} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=114688,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=114688 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=114688->114688 len=147456->147456
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=114688 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=114688->118784 len=147456->143360
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=118784,len=143360} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=118784,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=118784 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=118784->118784 len=143360->143360
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=118784 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=118784->122880 len=143360->139264
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=122880,len=139264} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=122880,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=122880 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=122880->122880 len=139264->139264
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=122880 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=122880->126976 len=139264->135168
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=126976,len=135168} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=126976,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=126976 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=126976->126976 len=135168->135168
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=126976 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=126976->131072 len=135168->131072
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=131072,len=131072} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=131072,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=131072 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=131072->131072 len=131072->131072
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=131072 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=131072->135168 len=131072->126976
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=135168,len=126976} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=135168,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=135168 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=135168->135168 len=126976->126976
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=135168 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=135168->139264 len=126976->122880
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=139264,len=122880} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=139264,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=139264 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=139264->139264 len=122880->122880
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=139264 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=139264->143360 len=122880->118784
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=143360,len=118784} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=143360,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=143360 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=143360->143360 len=118784->118784
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=143360 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=143360->147456 len=118784->114688
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=147456,len=114688} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=147456,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=147456 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=147456->147456 len=114688->114688
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=147456 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=147456->151552 len=114688->110592
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=151552,len=110592} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=151552,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=151552 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=151552->151552 len=110592->110592
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=151552 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=151552->155648 len=110592->106496
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=155648,len=106496} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=155648,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=155648 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=155648->155648 len=106496->106496
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=155648 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=155648->159744 len=106496->102400
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=159744,len=102400} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=159744,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=159744 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=159744->159744 len=102400->102400
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=159744 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=159744->163840 len=102400->98304
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=163840,len=98304} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=163840,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=163840 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=163840->163840 len=98304->98304
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=163840 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=163840->167936 len=98304->94208
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=167936,len=94208} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=167936,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=167936 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=167936->167936 len=94208->94208
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=167936 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=167936->172032 len=94208->90112
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=172032,len=90112} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=172032,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=172032 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=172032->172032 len=90112->90112
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=172032 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=172032->176128 len=90112->86016
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=176128,len=86016} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=176128,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=176128 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=176128->176128 len=86016->86016
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=176128 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=176128->180224 len=86016->81920
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=180224,len=81920} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=180224,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=180224 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=180224->180224 len=81920->81920
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=180224 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=180224->184320 len=81920->77824
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=184320,len=77824} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=184320,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=184320 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=184320->184320 len=77824->77824
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=184320 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=184320->188416 len=77824->73728
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=188416,len=73728} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=188416,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=188416 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=188416->188416 len=73728->73728
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=188416 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=188416->192512 len=73728->69632
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=192512,len=69632} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=192512,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=192512 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=192512->192512 len=69632->69632
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=192512 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=192512->196608 len=69632->65536
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=196608,len=65536} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=196608,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=196608 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=196608->196608 len=65536->65536
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=196608 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=196608->200704 len=65536->61440
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=200704,len=61440} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=200704,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=200704 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=200704->200704 len=61440->61440
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=200704 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=200704->204800 len=61440->57344
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=204800,len=57344} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=204800,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=204800 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=204800->204800 len=57344->57344
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=204800 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=204800->208896 len=57344->53248
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=208896,len=53248} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=208896,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=208896 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=208896->208896 len=53248->53248
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=208896 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=208896->212992 len=53248->49152
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=212992,len=49152} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=212992,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=212992 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=212992->212992 len=49152->49152
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=212992 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=212992->217088 len=49152->45056
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=217088,len=45056} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=217088,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=217088 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=217088->217088 len=45056->45056
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=217088 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=217088->221184 len=45056->40960
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=221184,len=40960} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=221184,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=221184 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=221184->221184 len=40960->40960
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=221184 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=221184->225280 len=40960->36864
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=225280,len=36864} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=225280,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=225280 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=225280->225280 len=36864->36864
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=225280 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=225280->229376 len=36864->32768
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=229376,len=32768} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=229376,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=229376 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=229376->229376 len=32768->32768
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=229376 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=229376->233472 len=32768->28672
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=233472,len=28672} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=233472,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=233472 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=233472->233472 len=28672->28672
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=233472 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=233472->237568 len=28672->24576
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=237568,len=24576} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=237568,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=237568 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=237568->237568 len=24576->24576
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=237568 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=237568->241664 len=24576->20480
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=241664,len=20480} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=241664,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=241664 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=241664->241664 len=20480->20480
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=241664 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=241664->245760 len=20480->16384
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=245760,len=16384} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=245760,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=245760 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=245760->245760 len=16384->16384
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=245760 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=245760->249856 len=16384->12288
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=249856,len=12288} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=249856,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=249856 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=249856->249856 len=12288->12288
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=249856 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=249856->253952 len=12288->8192
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=253952,len=8192} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=253952,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=253952 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=253952->253952 len=8192->8192
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=253952 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=253952->258048 len=8192->4096
+IOMAPDBG fs/iomap/buffered-io.c:585 iomap_read_folio_iter: rf_iter: ino=41 iter{pos=258048,len=4096} iomap{off=0,len=1048576,type=2,addr=0x1000} folio{pos=258048,size=4096} length=4096
+IOMAPDBG fs/iomap/buffered-io.c:589 iomap_read_folio_iter: folio: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/buffered-io.c:593 iomap_read_folio_iter: adjust: ino=41 pos=258048 length=4096 -> poff=0 plen=4096
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=0 pos=258048->258048 len=4096->4096
+IOMAPDBG fs/iomap/buffered-io.c:633 iomap_read_folio_iter: branch READ: pos=258048 poff=0 plen=4096 iomap.addr=0x1000
+IOMAPDBG fs/iomap/iter.c:33 iomap_iter_advance: advance: count=4096 pos=258048->262144 len=4096->0
+IOMAPDBG fs/iomap/iter.c:152 iomap_iter: enter: ino=41 pos=262144 len=0 start=0 status=0 flags=0x0 | iomap{off=0,len=1048576,type=2,addr=0x1000,flags=0x0} src{type=0}
+IOMAPDBG fs/iomap/iter.c:160 iomap_iter: iter.enter: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG ./include/linux/iomap.h:379 iomap_iter_next: iomap_iter_next enter: ino=41 pos=262144 len=0 start=0 | cur iomap{off=0,len=1048576,type=2,addr=0x1000} src{type=0}
+IOMAPDBG fs/erofs/data.c:393 erofs_iomap_end: erofs_iomap_end: ino=41 pos=0 length=262144 written=262144 flags=0x0 iomap{type=2,off=0,len=1048576,addr=0x1000}
+IOMAPDBG fs/erofs/data.c:397 erofs_iomap_end: erofs.end: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}
+IOMAPDBG fs/iomap/iter.c:110 iomap_iter_continue: continue: stale=0 advanced=262144 status=0 iter.len=0 -> ret=0
+IOMAPDBG fs/iomap/iter.c:164 iomap_iter: after next: ret=0 pos=262144 len=0 | iomap{off=0,len=1048576,type=2,addr=0x1000,flags=0x0}
+IOMAPDBG fs/iomap/iter.c:175 iomap_iter: exit: ret=0 pos=262144 len=0 start=0 | iomap{off=0,len=1048576,type=2,addr=0x1000}
+IOMAPDBG fs/iomap/iter.c:179 iomap_iter: iter.exit: dst{addr=0x1000 offset=0 length=1048576 type=2 flags=0x0 bdev=ffff8a9e404c4e00 dax=0000000000000000 inline=0000000000000000 priv=ffff8a9e40a49000 cookie=0x0} src{addr=0x0 offset=0 length=0 type=0 flags=0x0}

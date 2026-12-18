@@ -323,6 +323,8 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 
 ## 5. 按时间顺序的完整事件（案例一 `sparse16k`，ino=45）
 
+[full events](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-events.txt)
+
 取自 `events.txt` 第 84~142 条（完整 59 条，已去除行折叠）：
 
 ```
@@ -390,6 +392,8 @@ private        = &iter_ctx    （struct erofs_iomap_iter_ctx）
 ---
 
 ## 6. 核心调用栈与关键时机
+
+[full function graph](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-func-graph.txt)  
 
 按时间顺序，把这次 ino=45 读取的核心调用栈提炼如下（`→` 为调用，`×n` 为调用次数，括号内为简要说明）。
 
