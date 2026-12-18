@@ -697,3 +697,210 @@ erofs.end:         dst{addr=0x104000 offset=8192 length=8192 type=2 ...}
 continue.cleared:  不执行（ret=0 提前返回）
 iter.exit:         dst{addr=0x104000 offset=8192 length=8192 type=2 flags=0x0 bdev=ffff8a9e404c5400 ... priv=ffff8a9e40d54400}
 ```
+
+---
+
+## 9. `m_llen` 的推导（sparse16k，ino=45）
+
+#### 0. 目标打印
+
+```
+IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=45 m_la=0 m_llen=4096 m_flags=0x1 m_pa=0x103000 m_deviceid=0 ret=0
+```
+
+（`events-ino-45.txt` 第 8 条，第 1 次迭代的 `erofs_map_blocks` 结果）
+
+调用路径：`erofs_iomap_begin` → `erofs_map_blocks` → `erofs_map_chunks`（ino=45 的 `datalayout` 为 `EROFS_INODE_CHUNK_BASED`）。
+
+`erofs_iomap_begin()` 在调用 `erofs_map_blocks()` 前先设置 `map.m_la = offset`（0）、`map.m_llen = length`（16384）；进入 `erofs_map_chunks()` 后 `map->m_llen` 会被重置为 0 再重新计算。
+
+#### 1. 输入数据（实测镜像 `chunk.erofs`）
+
+| 项 | 值 | 来源 |
+|---|---|---|
+| inode 号 / 大小 | ino=45，`i_size=16384` | `dump.erofs --path=/sparse16k` |
+| 布局 | `Layout: 4`（`EROFS_INODE_CHUNK_BASED`） | 同上；inode 的 `i_format=0x0008`，`(0x0008>>1)&7=4`，bit0=0（compact） |
+| `chunkbits` / `chunksize` | 12 / 4096 | `mkfs.erofs --chunksize=4096`（mkimg.sh） |
+| `sb->s_blocksize` | 4096（`s_blocksize_bits=12`） | `dump.erofs -s` |
+| `sbi->meta_blkaddr` | 0 | `dump.erofs -s`：inode metadata start block 0 |
+| `sbi->islotbits` | 5 | `fs/erofs/super.c`：`ilog2(sizeof(struct erofs_inode_compact))` = ilog2(32) |
+| `inode_isize` | 32 | `fs/erofs/inode.c`：compact inode 取 `sizeof(struct erofs_inode_compact)`（`fs/erofs/erofs_fs.h` 中 `BUILD_BUG_ON` 断言等于 32） |
+| `xattr_isize` | 0 | `fs/erofs/inode.c`：`i_xattr_icount=0` → 0；dump 显示 `Xattr size: 0` |
+| `chunkformat` | 0 | mkfs 默认 `FORCE_INODE_BLOCK_MAP`（erofs-utils `mkfs/main.c`），未置 `EROFS_CHUNK_FORMAT_INDEXES`（0x20） |
+| `unit` | 4 | 上项未置 INDEXES → `EROFS_BLOCK_MAP_ENTRY_SIZE = sizeof(__le32) = 4`（`fs/erofs/erofs_fs.h`） |
+| `addrmask` | 0xFFFFFFFF | 未置 `EROFS_CHUNK_FORMAT_48BIT` → `BIT_ULL(32)-1` |
+| `m_la` | 0 | 本次迭代 `offset=0` |
+
+NID 45 的 inode 位于文件偏移 `0x5A0`（45×32），inode 头 32 字节之后紧跟 chunk 索引数组（`0x5C0` 起）。`hexdump -C -s 0x5C0 -n 32 chunk.erofs`：
+
+```
+000005c0  03 01 00 00 ff ff ff ff  04 01 00 00 05 01 00 00
+000005d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00
+```
+
+即 4 字节一项的 block map：
+
+| 索引 | 原始值 | 含义 |
+|---|---|---|
+| `idx[0]` | `0x00000103` | 块 0x103 → 字节 0x103000（chunk0，MAPPED） |
+| `idx[1]` | `0xFFFFFFFF` | `(u32)EROFS_NULL_ADDR` → `EROFS_NULL_ADDR`（chunk1，空洞） |
+| `idx[2]` | `0x00000104` | 块 0x104 → 字节 0x104000（chunk2，MAPPED） |
+| `idx[3]` | `0x00000105` | 块 0x105 → 字节 0x105000（chunk3，MAPPED） |
+| `idx[4]`（越界） | `0x00000000`（0x5D0 处） | 下一个 inode slot 的 0 值 |
+
+#### 2. 关键源码（`fs/erofs/data.c` 的 `erofs_map_chunks()`）
+
+```c
+static int erofs_map_chunks(struct inode *inode, struct erofs_map_blocks *map)
+{
+	struct erofs_buf buf = __EROFS_BUF_INITIALIZER;
+	struct super_block *sb = inode->i_sb;
+	struct erofs_inode *vi = EROFS_I(inode);
+	struct erofs_inode_chunk_index *idx;
+	unsigned int unit = vi->chunkformat & EROFS_CHUNK_FORMAT_INDEXES ?
+			sizeof(*idx) : EROFS_BLOCK_MAP_ENTRY_SIZE;
+	erofs_blk_t addrmask = (vi->chunkformat & EROFS_CHUNK_FORMAT_48BIT) ?
+			BIT_ULL(48) - 1 : BIT_ULL(32) - 1;
+	u64 nr = map->m_la >> vi->chunkbits, chunksize = 1ULL << vi->chunkbits;
+	erofs_off_t pos = ALIGN(erofs_iloc(inode) + vi->inode_isize +
+			vi->xattr_isize, unit) + unit * nr;
+	erofs_off_t endpos = round_up(pos + 1, sb->s_blocksize);
+	u64 last, addr;
+
+	idx = erofs_read_metabuf(&buf, sb, pos, erofs_inode_in_metabox(inode));
+	if (IS_ERR(idx))
+		return PTR_ERR(idx);
+
+	map->m_la = nr << vi->chunkbits;
+	map->m_llen = 0;
+	nr = 0;
+	do {
+		if (unit == EROFS_BLOCK_MAP_ENTRY_SIZE) {
+			addr = le32_to_cpu(((__le32 *)idx)[nr]);
+			if (addr == (u32)EROFS_NULL_ADDR)
+				addr = EROFS_NULL_ADDR;
+		} else { ... }
+		if (!nr) {
+			last = addr;
+			continue;
+		}
+		/* expand and account the prior chunk here */
+		map->m_llen += chunksize;
+		if (last != EROFS_NULL_ADDR)
+			last += erofs_blknr(sb, chunksize);
+	} while (addr == last && pos + (++nr) * unit < endpos);
+
+	if (last != EROFS_NULL_ADDR) {
+		map->m_pa = erofs_pos(sb, last & addrmask) - map->m_llen;
+		map->m_deviceid = last >> 48;
+		map->m_flags = EROFS_MAP_MAPPED;
+	}
+	if (addr == last)
+		map->m_llen += chunksize;
+	map->m_llen = min_t(erofs_off_t, map->m_llen,
+			    round_up(inode->i_size - map->m_la, sb->s_blocksize));
+	erofs_put_metabuf(&buf);
+	return 0;
+}
+```
+
+相关宏：`EROFS_NULL_ADDR = -1`（`fs/erofs/erofs_fs.h`，作为 u64 即 `0xffffffffffffffff`）；  
+`erofs_blknr(sb, pos) = pos >> s_blocksize_bits`（`fs/erofs/internal.h`）；  
+`erofs_pos(sb, blk) = blk << s_blocksize_bits`（`fs/erofs/internal.h`）；  
+`round_up(x, y) = (((x)-1 | (y)-1) + 1)`（`include/linux/math.h`）；  
+`ALIGN(x, a) = ((x)+(a-1)) & ~(a-1)`（`include/vdso/align.h`、`include/uapi/linux/const.h`）。
+
+#### 3. `pos` 一行中每个变量的值
+
+`pos = ALIGN(erofs_iloc(inode) + inode_isize + xattr_isize, unit) + unit * nr;`
+
+| 变量 | 值 | 计算 |
+|---|---|---|
+| `erofs_iloc(inode)` | **0x5A0**（1440） | `fs/erofs/internal.h` 的 `erofs_iloc()`：`erofs_pos(sb, meta_blkaddr=0) + (nid_lo << islotbits)` = 0 + (45 << 5) = 1440；`nid_lo = nid & EROFS_DIRENT_NID_MASK`（mask = `BIT_ULL(63)-1`，`fs/erofs/erofs_fs.h`）= 45；非 metabox inode |
+| `inode_isize` | **32**（0x20） | `sizeof(struct erofs_inode_compact)` |
+| `xattr_isize` | **0** | `i_xattr_icount = 0` |
+| `unit` | **4** | 未置 INDEXES → `sizeof(__le32)` |
+| `nr` | **0** | `m_la >> chunkbits = 0 >> 12` |
+
+代入：
+
+```
+erofs_iloc + inode_isize + xattr_isize = 0x5A0 + 0x20 + 0 = 0x5C0 (1472)
+ALIGN(0x5C0, 4) = ((0x5C0 + 3) & ~3) = 0x5C0        （0x5C0 已是 4 的倍数）
+unit * nr       = 4 * 0 = 0
+pos             = 0x5C0 + 0 = 0x5C0 (1472)
+endpos          = round_up(0x5C0 + 1, 0x1000) = 0x1000
+```
+
+`pos=0x5C0` 与 `hexdump -s 0x5C0` 看到的 `idx[0]` 起始位置一致。
+
+#### 4. do-while 循环逐轮推演
+
+初始：`map->m_la = 0`、`map->m_llen = 0`、`nr = 0`、`chunksize = 4096`。
+
+###### 第 1 轮（nr = 0）
+
+- `addr = le32_to_cpu(idx[0]) = 0x00000103`（不等于 `(u32)EROFS_NULL_ADDR`），`addr = 0x103`。
+- `if (!nr) { last = addr; continue; }` → `last = 0x103`，`continue` 跳到 `while` 条件判断。
+- `while (addr == last && pos + (++nr) * unit < endpos)`：
+  - `addr == last`：`0x103 == 0x103` 为真 → 继续求值第二项（`++nr` 在 `&&` 短路保护下才执行）；
+  - `pos + (++nr) * unit`：`++nr` 使 `nr` 变为 1，`0x5C0 + 1*4 = 0x5C4 < 0x1000` 为真；
+  - → 进入第 2 轮。
+- 本轮结束时 `m_llen` 仍为 0。
+
+###### 第 2 轮（nr = 1）
+
+- `addr = le32_to_cpu(idx[1]) = 0xFFFFFFFF`；`addr == (u32)EROFS_NULL_ADDR` 为真 → `addr = EROFS_NULL_ADDR = 0xffffffffffffffff`。
+- `!nr` 为假（nr=1），进入 `map->m_llen += chunksize` 与 `last` 更新：
+  - `map->m_llen += chunksize` → `m_llen = 0 + 4096 = 4096`；
+  - `last != EROFS_NULL_ADDR`（`0x103 != NULL`）→ `last += erofs_blknr(sb, chunksize)` = `0x103 + (4096 >> 12)` = `0x103 + 1` = `0x104`。
+- `while` 条件：`addr == last` 即 `0xffffffffffffffff == 0x104` 为假 → 短路，`++nr` 不再求值（`nr` 保持 1）→ 退出循环。
+
+###### 循环结束后（`if (last != EROFS_NULL_ADDR) { ... }` 与 `min_t(...)`）
+
+- `if (last != EROFS_NULL_ADDR)`：`last = 0x104`，成立：
+  - `map->m_pa = erofs_pos(sb, last & addrmask) - map->m_llen`；
+    `last & 0xFFFFFFFF = 0x104`，`erofs_pos(sb, 0x104) = 0x104 << 12 = 0x104000`；
+    `m_pa = 0x104000 - 4096 = 0x103000`；
+  - `map->m_deviceid = last >> 48 = 0`；
+  - `map->m_flags = EROFS_MAP_MAPPED`（0x1）。
+- `if (addr == last)`：`0xffffffffffffffff == 0x104` 为假 → 不执行 `m_llen += chunksize`。
+- `map->m_llen = min_t(erofs_off_t, 4096, round_up(16384 - 0, 4096))` = `min(4096, 16384)` = **4096**。
+- `erofs_put_metabuf(&buf)`；`return 0`。
+
+#### 5. 结果与打印对照
+
+| 字段 | 计算值 | 打印值 |
+|---|---|---|
+| `m_la` | 0 | `m_la=0` |
+| `m_llen` | **4096** | `m_llen=4096` |
+| `m_flags` | 0x1（`EROFS_MAP_MAPPED`） | `m_flags=0x1` |
+| `m_pa` | 0x103000 | `m_pa=0x103000` |
+| `m_deviceid` | 0 | `m_deviceid=0` |
+| `ret` | 0 | `ret=0` |
+
+#### 6. 同文件另外两次迭代对照
+
+| 迭代 | `m_la` | `nr` | `pos` | 循环过程 | `m_llen` | `m_pa` | `m_flags` |
+|---|---|---|---|---|---|---|---|
+| ① | 0 | 0 | 0x5C0 | nr=0 `idx[0]=0x103` → last=0x103；nr=1 `idx[1]=NULL`，m_llen+=4096，last=0x104，`addr!=last` 退出 | 4096 | 0x104000-4096=0x103000 | 0x1 |
+| ② | 4096 | 1 | 0x5C4 | nr=0 `idx[0]=NULL` → last=NULL；nr=1 `idx[1]=0x104`，m_llen+=4096，last 仍 NULL，`addr!=last` 退出 | 4096 | 不设置（保持 0） | 0x0 |
+| ③ | 8192 | 2 | 0x5C8 | nr=0 `idx[0]=0x104` → last=0x104；nr=1 `idx[1]=0x105`，m_llen=4096，last=0x105，连续继续；nr=2 读到 0x5D0 处 0x00000000，m_llen=8192，last=0x106，`addr!=last` 退出 | 8192 | 0x106000-8192=0x104000 | 0x1 |
+
+三次打印与上表一致（`events-ino-45.txt` 第 8、32、54 条）：
+
+```
+m_la=0    m_llen=4096 m_flags=0x1 m_pa=0x103000
+m_la=4096 m_llen=4096 m_flags=0x0 m_pa=0x0
+m_la=8192 m_llen=8192 m_flags=0x1 m_pa=0x104000
+```
+
+#### 7. 结论
+
+- `m_llen` 的算法是：从 `m_la` 对应的 chunk（`nr` 重新从 0 计数）开始扫描 chunk 索引；  
+  每确认一个连续 chunk（本轮 `addr` 等于上一块号加 1）就在下一轮 `m_llen += chunksize`；   
+  遇到不连续（地址不等于「前一块号+1」，包括 `EROFS_NULL_ADDR` 空洞）立即退出；  
+  最后用 `min(m_llen, round_up(i_size - m_la, blocksize))` 截到 EOF。
+- 第 1 次迭代 `m_llen = 4096` 的直接原因：  
+  chunk0 为块 0x103，而 chunk1 是 `0xFFFFFFFF`（空洞），循环在 nr=1 只给 chunk0 累加了一个 `chunksize`（4096）就因 `addr(NULL) != last(0x104)` 退出；  
+  `addr == last` 补加分支不成立，`min(4096, 16384)` 也不再截断，故最终为 4096。
