@@ -19,7 +19,20 @@ tags:
 ---
 
 ## 0. 测试命令
+物理机起虚拟机
+```
+qemu-system-x86_64 -m 8192 -smp 4 -nographic \
+ -kernel arch/x86/boot/bzImage --enable-kvm \
+ -initrd /sdd/erofs/erofs-boot-initrd.img \
+ -append 'console=ttyS0 rdinit=/init' \
+ -drive file=/sdd/erofs/erofs-rootfs-ext4.img,format=raw,if=virtio \
+ -drive file=$D/chunk.erofs,format=raw,if=virtio \
+ -drive file=$D/test.erofs,format=raw,if=virtio \
+ -virtfs local,path=/sdd/erofs,mount_tag=host,security_model=none,id=host0 \
+ -monitor none -no-reboot
+```
 
+虚拟机系统里执行
 ```
 # iomap 读路径跟踪命令序列（busybox sh 顺序执行）
 mkdir -p /host
