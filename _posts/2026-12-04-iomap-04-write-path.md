@@ -10,13 +10,6 @@ tags:
   - fs
 ---
 
-> **源码基线更新（2026-12-04）**：本文行号已按 `/sdd/erofs/linux-stable` 重新校正，共 3 处。
-> 相对课程原基线 7.4.0-rc1 的语义变化：
-
-* `iomap_begin` / `iomap_end` 作为 FS 侧回调名仍用于描述语义，但当前树已不通过 `struct iomap_ops` 槽位调用，而是由 `DEFINE_IOMAP_ITER_NEXT_END()` 打包。
-
----
-
 # 04 · 写路径与回写：为什么「写」之前要先「读」
 
 > 前置知识：前三篇的映射语义与迭代协议；03 篇的 ifs 位图与「pending 计数移交」思路；   
