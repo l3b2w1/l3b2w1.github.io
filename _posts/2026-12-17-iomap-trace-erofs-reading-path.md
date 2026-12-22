@@ -500,7 +500,73 @@ blk_finish_plug → __blk_flush_plug → blk_mq_flush_plug_list
 
 第 4 次 `next` 返回 0，迭代退出；`read_pages` 末尾的 `blk_finish_plug` 把 plug 中的 bio#1、bio#2 真正下发给 virtio。
 
-#### 6.9 等待 I/O 完成：io_schedule
+#### 6.9 iter 迭代的退出判定
+
+退出判定由 `iomap_iter_continue()`（`fs/iomap/iter.c`）完成，它在 `iomap_iter_next()` 的 end 回调之后被调用，按 `stale / advanced / status / iter->len` 决定返回 0（退出）还是 1（继续）：
+
+```c
+/* fs/iomap/iter.c: iomap_iter_continue() */
+const bool stale = iomap->flags & IOMAP_F_STALE;
+const ssize_t advanced = iter->pos - iter->iter_start_pos;
+
+if (ret < 0 && !advanced)
+        return ret;                       /* end 回调出错且无进展：直接返回错误 */
+
+if (WARN_ON_ONCE(iter->status > 0))       /* 旧语义：WARN 并置 -EIO */
+        ret = -EIO;
+else if (iter->status < 0)                /* 本轮迭代出错：返回该 errno，退出 */
+        ret = iter->status;
+else if (iter->len == 0 || (!advanced && !stale))
+        ret = 0;                          /* 请求范围消费完 / 无进展：退出 */
+else
+        ret = 1;                          /* 继续下一轮 */
+```
+
+判定要点（对应本案例 4 次迭代）：
+
+| 判定条件 | 含义 | 本案例 |
+|---|---|---|
+| `iter->len == 0` | 整个请求范围已消费完 | 第 4 次迭代：`pos=16384 len=0`（`iomap_iter_advance` 把 len 从 16384 减到 0）→ `ret=0` 退出 |
+| `!advanced && !stale` | 本轮映射未推进（`pos == iter_start_pos`）且未标记 `IOMAP_F_STALE` → 防死循环退出 | 未触发（3 次 end 的 `advanced` 分别 4096/4096/8192） |
+| `iter->status < 0` | `iomap_readahead_iter()`/`iomap_read_folio_iter()` 返回错误 → 以该 errno 退出 | 未触发（`status=0`） |
+| `iter->status > 0` | 旧返回语义，`WARN_ON_ONCE` + `-EIO` | 未触发 |
+| `ret < 0 && !advanced` | end 回调（`erofs_iomap_end`）返回负值且无进展 → 直接返回 | 未触发（`end ret=8192`） |
+
+`iomap_iter()` 侧（`fs/iomap/iter.c`）：`ret = next(...)` 之后先 `iter->status = 0`；`ret > 0` 调 `iomap_iter_done()`（置 `iter_start_pos = iter->pos`）；`ret < 0` 调 `iomap_iter_clean_fbatch()`；`ret == 0` 直接返回，调用者 `while (iomap_iter(&iter, next) > 0)` 循环结束。
+
+上下文调用栈（第 4 次进入，实测）：
+
+```
+iomap_readahead                         fs/iomap/buffered-io.c   while (iomap_iter(&iter, next) > 0)
+  └─ iomap_iter                         fs/iomap/iter.c
+       └─ next = erofs_iomap_next       fs/erofs/data.c
+            └─ iomap_iter_next          include/linux/iomap.h（__always_inline）
+                 ├─ iomap_length_trim(iter, pos=8192, len=8192)  → 8192
+                 ├─ end = erofs_iomap_end(inode=45, pos=8192, len=8192, written=8192) → 8192
+                 ├─ iomap_iter_continue   stale=0 advanced=8192 status=0 iter.len=0 → ret=0
+                 └─ return 0（ret <= 0，不再调用 begin）
+       └─ ret=0 → iter.status = 0 → iomap_iter 返回 0 → while 循环退出
+```
+
+对应的实测打印（`events-ino45-len.txt`，第 4 次迭代）：
+
+```
+iomap_iter: enter: ino=45 pos=16384 len=0 start=8192 status=0 flags=0x0 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
+iomap_iter_next enter: ino=45 pos=16384 len=0 start=8192 | cur iomap{off=8192,len=8192,type=2,addr=0x104000}
+iter_next/end: iter{pos=16384,len=0,start=8192} advanced=8192 -> iomap_length_trim(iter, pos=8192, len=8192)
+iomap_length_trim: in{pos=8192,len=8192} ... end=16384 end-pos=8192 -> ret=8192
+iter_next/end: trimmed len=8192 -> end(inode=45, pos=8192, len=8192, written=8192, flags=0x0)
+erofs_iomap_end: ino=45 pos=8192 length=8192 written=8192 flags=0x0 iomap{type=2,off=8192,len=8192,addr=0x104000}
+iter_next/end: end ret=8192
+iomap_iter_continue: continue: stale=0 advanced=8192 status=0 iter.len=0 -> ret=0
+iomap_iter: after next: ret=0 pos=16384 len=0 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
+iomap_iter: exit: ret=0 pos=16384 len=0 start=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000}
+```
+
+另：`iomap_iter_next` 的 `if (iomap->length)` 分支在第 4 次仍成立（`iomap->length=8192`），先调 end 回调与 `iomap_iter_continue`，因 `ret <= 0` 直接返回 0，不再进入 `begin`。
+
+
+#### 6.10 等待 I/O 完成：io_schedule
 
 ```
 filemap_get_pages：filemap_get_read_batch（folio 尚未 uptodate）
@@ -512,7 +578,7 @@ readahead 提交后 folio 还没读回，
 `filemap_get_pages` 等待 folio 就绪时调用 `io_schedule` 睡眠让出 CPU（实测约 114 us）：  
 `io_schedule_prepare` 置 `in_iowait=1` 并 `blk_flush_plug`，`schedule()` 切换，bio 完成中断唤醒后返回。
 
-#### 6.10 拷贝到用户缓冲区：用户页缺页
+#### 6.11 拷贝到用户缓冲区：用户页缺页
 
 ```
 filemap_read 拷贝循环：folio_mark_accessed ×4
@@ -527,7 +593,7 @@ touch_atime → 返回
 
 页缓存数据拷回 dd 用户缓冲区时，3 个用户页首次写入触发匿名页缺页，`handle_mm_fault` 为其分配匿名 folio 并建立 PTE；之后 `touch_atime`，`filemap_read` 返回。
 
-#### 6.11 全流程时间线
+#### 6.12 全流程时间线
 
 ```
 syscall → vfs_read → erofs_file_read_iter → filemap_read
@@ -541,7 +607,7 @@ syscall → vfs_read → erofs_file_read_iter → filemap_read
   → filemap_read 拷贝（3 次用户页缺页）→ touch_atime → 返回
 ```
 
-#### 6.12 全栈（折叠）
+#### 6.13 全栈（折叠）
 
 ```
 __x64_sys_read
