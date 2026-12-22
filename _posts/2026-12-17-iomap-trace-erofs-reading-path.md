@@ -365,6 +365,8 @@ folio2 先 `bio_alloc_bioset()` 新建 bio 并挂起，folio3 满足 `bio_end_se
 
 [full events](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-events.txt)
 
+[full events file ino45](https://raw.githubusercontent.com/l3b2w1/l3b2w1.github.io/master/log/2026-12-17-iomap-trace-read-events-ino45.txt)
+
 ---
 
 ## 6. 核心调用栈与关键时机
