@@ -19,7 +19,9 @@ tags:
 ---
 
 ## 0. 测试命令
+
 物理机起虚拟机
+
 ```
 qemu-system-x86_64 -m 8192 -smp 4 -nographic \
  -kernel arch/x86/boot/bzImage --enable-kvm \
@@ -33,6 +35,7 @@ qemu-system-x86_64 -m 8192 -smp 4 -nographic \
 ```
 
 虚拟机系统里执行
+
 ```
 # iomap 读路径跟踪命令序列（busybox sh 顺序执行）
 mkdir -p /host
@@ -400,6 +403,21 @@ page_cache_ra_unbounded
 
 4 个 folio 先分配并挂入页缓存，然后 `read_pages` 调 EROFS 的 `readahead`，进入 `iomap_readahead` 开始迭代。
 
+`iomap_readahead()` 的循环骨架：
+
+```c
+while (iomap_iter(&iter, next) > 0) {
+        iter.status = iomap_readahead_iter(&iter, ctx, &cur_bytes_submitted);
+        iomap_read_submit(&iter, ctx);
+}
+```
+
+- `iomap_iter()`：调 `next` 回调（`erofs_iomap_next`）结束上一段、产出下一段映射；
+- `iomap_readahead_iter()`：在本段映射内用 `readahead_folio()` 取 folio，对每个 folio 调 `iomap_read_folio_iter()`（`ctx->ops->read_folio_range` 挂 bio，或 ZERO/INLINE 分支），并 `iomap_iter_advance` 推进 `pos/len`；
+- `iomap_read_submit()`：本段 folio 处理完后，调 `ctx->ops->submit_read`（默认 `iomap_bio_submit_read → submit_bio`）提交已组好的 bio。
+
+一句话：**按 iomap 映射段推进 readahead：每轮先由 `iomap_iter()` 取下一段“文件逻辑区间→磁盘物理区间”的映射，再由 `iomap_readahead_iter()` 把这段覆盖的 folio 逐个加入 bio，最后在段末由 `iomap_read_submit()` 提交这个 bio。**
+
 #### 6.3 第 1 次迭代：MAPPED [0,4096)
 
 ```
@@ -729,20 +747,20 @@ IOMAPDBG fs/erofs/data.c:318 erofs_iomap_begin: erofs_map_blocks: ino=45 m_la=0 
 
 #### 1. 输入数据（实测镜像 `chunk.erofs`）
 
-| 项 | 值 | 来源 |
-|---|---|---|
-| inode 号 / 大小 | ino=45，`i_size=16384` | `dump.erofs --path=/sparse16k` |
-| 布局 | `Layout: 4`（`EROFS_INODE_CHUNK_BASED`） | 同上；inode 的 `i_format=0x0008`，`(0x0008>>1)&7=4`，bit0=0（compact） |
-| `chunkbits` / `chunksize` | 12 / 4096 | `mkfs.erofs --chunksize=4096`（mkimg.sh） |
-| `sb->s_blocksize` | 4096（`s_blocksize_bits=12`） | `dump.erofs -s` |
-| `sbi->meta_blkaddr` | 0 | `dump.erofs -s`：inode metadata start block 0 |
-| `sbi->islotbits` | 5 | `fs/erofs/super.c`：`ilog2(sizeof(struct erofs_inode_compact))` = ilog2(32) |
-| `inode_isize` | 32 | `fs/erofs/inode.c`：compact inode 取 `sizeof(struct erofs_inode_compact)`（`fs/erofs/erofs_fs.h` 中 `BUILD_BUG_ON` 断言等于 32） |
-| `xattr_isize` | 0 | `fs/erofs/inode.c`：`i_xattr_icount=0` → 0；dump 显示 `Xattr size: 0` |
-| `chunkformat` | 0 | mkfs 默认 `FORCE_INODE_BLOCK_MAP`（erofs-utils `mkfs/main.c`），未置 `EROFS_CHUNK_FORMAT_INDEXES`（0x20） |
-| `unit` | 4 | 上项未置 INDEXES → `EROFS_BLOCK_MAP_ENTRY_SIZE = sizeof(__le32) = 4`（`fs/erofs/erofs_fs.h`） |
-| `addrmask` | 0xFFFFFFFF | 未置 `EROFS_CHUNK_FORMAT_48BIT` → `BIT_ULL(32)-1` |
-| `m_la` | 0 | 本次迭代 `offset=0` |
+| 项                        | 值                                       | 来源                                                                                                                             |
+| ------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| inode 号 / 大小           | ino=45，`i_size=16384`                   | `dump.erofs --path=/sparse16k`                                                                                                   |
+| 布局                      | `Layout: 4`（`EROFS_INODE_CHUNK_BASED`） | 同上；inode 的 `i_format=0x0008`，`(0x0008>>1)&7=4`，bit0=0（compact）                                                           |
+| `chunkbits` / `chunksize` | 12 / 4096                                | `mkfs.erofs --chunksize=4096`（mkimg.sh）                                                                                        |
+| `sb->s_blocksize`         | 4096（`s_blocksize_bits=12`）            | `dump.erofs -s`                                                                                                                  |
+| `sbi->meta_blkaddr`       | 0                                        | `dump.erofs -s`：inode metadata start block 0                                                                                    |
+| `sbi->islotbits`          | 5                                        | `fs/erofs/super.c`：`ilog2(sizeof(struct erofs_inode_compact))` = ilog2(32)                                                      |
+| `inode_isize`             | 32                                       | `fs/erofs/inode.c`：compact inode 取 `sizeof(struct erofs_inode_compact)`（`fs/erofs/erofs_fs.h` 中 `BUILD_BUG_ON` 断言等于 32） |
+| `xattr_isize`             | 0                                        | `fs/erofs/inode.c`：`i_xattr_icount=0` → 0；dump 显示 `Xattr size: 0`                                                            |
+| `chunkformat`             | 0                                        | mkfs 默认 `FORCE_INODE_BLOCK_MAP`（erofs-utils `mkfs/main.c`），未置 `EROFS_CHUNK_FORMAT_INDEXES`（0x20）                        |
+| `unit`                    | 4                                        | 上项未置 INDEXES → `EROFS_BLOCK_MAP_ENTRY_SIZE = sizeof(__le32) = 4`（`fs/erofs/erofs_fs.h`）                                    |
+| `addrmask`                | 0xFFFFFFFF                               | 未置 `EROFS_CHUNK_FORMAT_48BIT` → `BIT_ULL(32)-1`                                                                                |
+| `m_la`                    | 0                                        | 本次迭代 `offset=0`                                                                                                              |
 
 NID 45 的 inode 位于文件偏移 `0x5A0`（45×32），inode 头 32 字节之后紧跟 chunk 索引数组（`0x5C0` 起）。`hexdump -C -s 0x5C0 -n 32 chunk.erofs`：
 
@@ -753,13 +771,13 @@ NID 45 的 inode 位于文件偏移 `0x5A0`（45×32），inode 头 32 字节之
 
 即 4 字节一项的 block map：
 
-| 索引 | 原始值 | 含义 |
-|---|---|---|
-| `idx[0]` | `0x00000103` | 块 0x103 → 字节 0x103000（chunk0，MAPPED） |
-| `idx[1]` | `0xFFFFFFFF` | `(u32)EROFS_NULL_ADDR` → `EROFS_NULL_ADDR`（chunk1，空洞） |
-| `idx[2]` | `0x00000104` | 块 0x104 → 字节 0x104000（chunk2，MAPPED） |
-| `idx[3]` | `0x00000105` | 块 0x105 → 字节 0x105000（chunk3，MAPPED） |
-| `idx[4]`（越界） | `0x00000000`（0x5D0 处） | 下一个 inode slot 的 0 值 |
+| 索引             | 原始值                   | 含义                                                       |
+| ---------------- | ------------------------ | ---------------------------------------------------------- |
+| `idx[0]`         | `0x00000103`             | 块 0x103 → 字节 0x103000（chunk0，MAPPED）                 |
+| `idx[1]`         | `0xFFFFFFFF`             | `(u32)EROFS_NULL_ADDR` → `EROFS_NULL_ADDR`（chunk1，空洞） |
+| `idx[2]`         | `0x00000104`             | 块 0x104 → 字节 0x104000（chunk2，MAPPED）                 |
+| `idx[3]`         | `0x00000105`             | 块 0x105 → 字节 0x105000（chunk3，MAPPED）                 |
+| `idx[4]`（越界） | `0x00000000`（0x5D0 处） | 下一个 inode slot 的 0 值                                  |
 
 #### 2. 关键源码（`fs/erofs/data.c` 的 `erofs_map_chunks()`）
 
@@ -827,13 +845,13 @@ static int erofs_map_chunks(struct inode *inode, struct erofs_map_blocks *map)
 
 `pos = ALIGN(erofs_iloc(inode) + inode_isize + xattr_isize, unit) + unit * nr;`
 
-| 变量 | 值 | 计算 |
-|---|---|---|
+| 变量                | 值                | 计算                                                                                                                                                                                                                                   |
+| ------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `erofs_iloc(inode)` | **0x5A0**（1440） | `fs/erofs/internal.h` 的 `erofs_iloc()`：`erofs_pos(sb, meta_blkaddr=0) + (nid_lo << islotbits)` = 0 + (45 << 5) = 1440；`nid_lo = nid & EROFS_DIRENT_NID_MASK`（mask = `BIT_ULL(63)-1`，`fs/erofs/erofs_fs.h`）= 45；非 metabox inode |
-| `inode_isize` | **32**（0x20） | `sizeof(struct erofs_inode_compact)` |
-| `xattr_isize` | **0** | `i_xattr_icount = 0` |
-| `unit` | **4** | 未置 INDEXES → `sizeof(__le32)` |
-| `nr` | **0** | `m_la >> chunkbits = 0 >> 12` |
+| `inode_isize`       | **32**（0x20）    | `sizeof(struct erofs_inode_compact)`                                                                                                                                                                                                   |
+| `xattr_isize`       | **0**             | `i_xattr_icount = 0`                                                                                                                                                                                                                   |
+| `unit`              | **4**             | 未置 INDEXES → `sizeof(__le32)`                                                                                                                                                                                                        |
+| `nr`                | **0**             | `m_la >> chunkbits = 0 >> 12`                                                                                                                                                                                                          |
 
 代入：
 
@@ -883,22 +901,22 @@ endpos          = round_up(0x5C0 + 1, 0x1000) = 0x1000
 
 #### 5. 结果与打印对照
 
-| 字段 | 计算值 | 打印值 |
-|---|---|---|
-| `m_la` | 0 | `m_la=0` |
-| `m_llen` | **4096** | `m_llen=4096` |
-| `m_flags` | 0x1（`EROFS_MAP_MAPPED`） | `m_flags=0x1` |
-| `m_pa` | 0x103000 | `m_pa=0x103000` |
-| `m_deviceid` | 0 | `m_deviceid=0` |
-| `ret` | 0 | `ret=0` |
+| 字段         | 计算值                    | 打印值          |
+| ------------ | ------------------------- | --------------- |
+| `m_la`       | 0                         | `m_la=0`        |
+| `m_llen`     | **4096**                  | `m_llen=4096`   |
+| `m_flags`    | 0x1（`EROFS_MAP_MAPPED`） | `m_flags=0x1`   |
+| `m_pa`       | 0x103000                  | `m_pa=0x103000` |
+| `m_deviceid` | 0                         | `m_deviceid=0`  |
+| `ret`        | 0                         | `ret=0`         |
 
 #### 6. 同文件另外两次迭代对照
 
-| 迭代 | `m_la` | `nr` | `pos` | 循环过程 | `m_llen` | `m_pa` | `m_flags` |
-|---|---|---|---|---|---|---|---|
-| ① | 0 | 0 | 0x5C0 | nr=0 `idx[0]=0x103` → last=0x103；nr=1 `idx[1]=NULL`，m_llen+=4096，last=0x104，`addr!=last` 退出 | 4096 | 0x104000-4096=0x103000 | 0x1 |
-| ② | 4096 | 1 | 0x5C4 | nr=0 `idx[0]=NULL` → last=NULL；nr=1 `idx[1]=0x104`，m_llen+=4096，last 仍 NULL，`addr!=last` 退出 | 4096 | 不设置（保持 0） | 0x0 |
-| ③ | 8192 | 2 | 0x5C8 | nr=0 `idx[0]=0x104` → last=0x104；nr=1 `idx[1]=0x105`，m_llen=4096，last=0x105，连续继续；nr=2 读到 0x5D0 处 0x00000000，m_llen=8192，last=0x106，`addr!=last` 退出 | 8192 | 0x106000-8192=0x104000 | 0x1 |
+| 迭代 | `m_la` | `nr` | `pos` | 循环过程                                                                                                                                                            | `m_llen` | `m_pa`                 | `m_flags` |
+| ---- | ------ | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------- | --------- |
+| ①    | 0      | 0    | 0x5C0 | nr=0 `idx[0]=0x103` → last=0x103；nr=1 `idx[1]=NULL`，m_llen+=4096，last=0x104，`addr!=last` 退出                                                                   | 4096     | 0x104000-4096=0x103000 | 0x1       |
+| ②    | 4096   | 1    | 0x5C4 | nr=0 `idx[0]=NULL` → last=NULL；nr=1 `idx[1]=0x104`，m_llen+=4096，last 仍 NULL，`addr!=last` 退出                                                                  | 4096     | 不设置（保持 0）       | 0x0       |
+| ③    | 8192   | 2    | 0x5C8 | nr=0 `idx[0]=0x104` → last=0x104；nr=1 `idx[1]=0x105`，m_llen=4096，last=0x105，连续继续；nr=2 读到 0x5D0 处 0x00000000，m_llen=8192，last=0x106，`addr!=last` 退出 | 8192     | 0x106000-8192=0x104000 | 0x1       |
 
 三次打印与上表一致（`events-ino-45.txt` 第 8、32、54 条）：
 
