@@ -502,53 +502,79 @@ blk_finish_plug → __blk_flush_plug → blk_mq_flush_plug_list
 
 #### 6.9 iter 迭代的退出判定
 
-退出判定由 `iomap_iter_continue()`（`fs/iomap/iter.c`）完成，它在 `iomap_iter_next()` 的 end 回调之后被调用，按 `stale / advanced / status / iter->len` 决定返回 0（退出）还是 1（继续）：
+退出判定由 `iomap_iter_continue()`（`fs/iomap/iter.c`）完成，它在 `iomap_iter_next()` 的 end 回调之后、begin 回调之前被调用。`iomap_iter_next()` 的实际顺序是：`if (iomap->length)` → end 回调（上一段）→ `iomap_iter_continue()` → 若 ret>0 → begin 回调（下一段）；而 folio 的“处理”由 `iomap_iter()` 返回 >0 后调用者（`iomap_readahead_iter()` / `iomap_read_folio()` 循环体）里的 `iomap_read_folio_iter()` 完成。
 
-```c
-/* fs/iomap/iter.c: iomap_iter_continue() */
-const bool stale = iomap->flags & IOMAP_F_STALE;
-const ssize_t advanced = iter->pos - iter->iter_start_pos;
-
-if (ret < 0 && !advanced)
-        return ret;                       /* end 回调出错且无进展：直接返回错误 */
-
-if (WARN_ON_ONCE(iter->status > 0))       /* 旧语义：WARN 并置 -EIO */
-        ret = -EIO;
-else if (iter->status < 0)                /* 本轮迭代出错：返回该 errno，退出 */
-        ret = iter->status;
-else if (iter->len == 0 || (!advanced && !stale))
-        ret = 0;                          /* 请求范围消费完 / 无进展：退出 */
-else
-        ret = 1;                          /* 继续下一轮 */
-```
-
-判定要点（对应本案例 4 次迭代）：
-
-| 判定条件 | 含义 | 本案例 |
-|---|---|---|
-| `iter->len == 0` | 整个请求范围已消费完 | 第 4 次迭代：`pos=16384 len=0`（`iomap_iter_advance` 把 len 从 16384 减到 0）→ `ret=0` 退出 |
-| `!advanced && !stale` | 本轮映射未推进（`pos == iter_start_pos`）且未标记 `IOMAP_F_STALE` → 防死循环退出 | 未触发（3 次 end 的 `advanced` 分别 4096/4096/8192） |
-| `iter->status < 0` | `iomap_readahead_iter()`/`iomap_read_folio_iter()` 返回错误 → 以该 errno 退出 | 未触发（`status=0`） |
-| `iter->status > 0` | 旧返回语义，`WARN_ON_ONCE` + `-EIO` | 未触发 |
-| `ret < 0 && !advanced` | end 回调（`erofs_iomap_end`）返回负值且无进展 → 直接返回 | 未触发（`end ret=8192`） |
-
-`iomap_iter()` 侧（`fs/iomap/iter.c`）：`ret = next(...)` 之后先 `iter->status = 0`；`ret > 0` 调 `iomap_iter_done()`（置 `iter_start_pos = iter->pos`）；`ret < 0` 调 `iomap_iter_clean_fbatch()`；`ret == 0` 直接返回，调用者 `while (iomap_iter(&iter, next) > 0)` 循环结束。
-
-上下文调用栈（第 4 次进入，实测）：
+**嵌套调用栈（含退出判定，第 4 次迭代实测）**
 
 ```
-iomap_readahead                         fs/iomap/buffered-io.c   while (iomap_iter(&iter, next) > 0)
-  └─ iomap_iter                         fs/iomap/iter.c
-       └─ next = erofs_iomap_next       fs/erofs/data.c
-            └─ iomap_iter_next          include/linux/iomap.h（__always_inline）
-                 ├─ iomap_length_trim(iter, pos=8192, len=8192)  → 8192
-                 ├─ end = erofs_iomap_end(inode=45, pos=8192, len=8192, written=8192) → 8192
-                 ├─ iomap_iter_continue   stale=0 advanced=8192 status=0 iter.len=0 → ret=0
-                 └─ return 0（ret <= 0，不再调用 begin）
-       └─ ret=0 → iter.status = 0 → iomap_iter 返回 0 → while 循环退出
+erofs_file_read_iter
+  -> filemap_read
+    -> page_cache_sync_ra / page_cache_ra_unbounded
+      -> read_pages -> erofs_readahead
+        -> iomap_readahead                       while (iomap_iter(&iter, next) > 0)
+          ├─ iomap_iter                          fs/iomap/iter.c
+          │    └─ next = erofs_iomap_next        fs/erofs/data.c
+          │         └─ iomap_iter_next           include/linux/iomap.h（__always_inline）
+          │              ├─ if (iomap->length)   （上一段映射存在）
+          │              │    ├─ end = erofs_iomap_end(inode, iter_start_pos, len, advanced, flags, iomap)
+          │              │    ├─ iomap_iter_continue(iter, iomap, srcmap, ret)
+          │              │    │     ├─ stale    = iomap->flags & IOMAP_F_STALE
+          │              │    │     ├─ advanced = iter->pos - iter->iter_start_pos
+          │              │    │     ├─ if (ret < 0 && !advanced) return ret;   // 错误提前返回
+          │              │    │     ├─ if (WARN_ON_ONCE(iter->status > 0)) ret = -EIO;
+          │              │    │     ├─ else if (iter->status < 0) ret = iter->status;  // 错误退出
+          │              │    │     ├─ else if (iter->len == 0 || (!advanced && !stale)) ret = 0;  // 退出
+          │              │    │     └─ else ret = 1;   // 继续：memset(iomap/srcmap, 0)
+          │              │    └─ if (ret <= 0) return ret;   // 第 4 次：ret=0 → 不进入 begin
+          │              └─ begin = erofs_iomap_begin(...)   // 仅 ret>0 时调用（第 1~3 次）
+          │
+          └─ 调用者（ret>0 时）：iomap_readahead_iter   fs/iomap/buffered-io.c
+                ├─ readahead_folio(ctx->rac) / 切换时 iomap_read_end(ctx->cur_folio, *cur_bytes_submitted)
+                └─ iomap_read_folio_iter(iter, ctx, &cur_bytes_submitted)
+                     ├─ ZERO / INLINE 分支
+                     ├─ READ：ctx->ops->read_folio_range(iter, ctx, plen)
+                     │        if (*bytes_submitted == folio_len || !ifs) ctx->cur_folio = NULL;  // folio 级退出
+                     └─ iomap_iter_advance(iter, plen)   fs/iomap/iter.c
+                              iter->pos += count; iter->len -= count;
 ```
 
-对应的实测打印（`events-ino45-len.txt`，第 4 次迭代）：
+`iomap_iter_advance()` 是唯一直接写 `iter->pos/len` 的地方（`fs/iomap/iter.c`），`iomap_iter_advance_full()` 只是 `iomap_iter_advance(iter, iomap_length(iter))` 的内联包装（`include/linux/iomap.h`）。
+
+**三层退出关系（错误返回 / 请求级退出 / 段级防死循环 + folio 级）**
+
+| 层级 | 判定位置 | 条件 | 结果 | 本案例（ino=45） |
+|---|---|---|---|---|
+| 错误返回 | `iomap_iter_continue()` 开头 | `ret < 0 && !advanced` | 直接 return ret | 未触发（end ret=4096/4096/8192） |
+| 错误退出 | `iomap_iter_continue()` | `iter->status < 0`（或 `>0` → WARN + -EIO） | ret = status（负 errno） | 未触发（status=0） |
+| 请求级退出 | `iomap_iter_continue()` | `iter->len == 0` | ret = 0 → `iomap_iter` 返回 0 → while 退出 | 第 4 次：iter.len=0 → ret=0 |
+| 段级防死循环 | `iomap_iter_continue()` | `!advanced && !stale` | ret = 0 退出 | 未触发（advanced 4096/4096/8192） |
+| folio 级退出 | `iomap_read_folio_iter()` READ 分支 | `*bytes_submitted == folio_len \|\| !ifs` | `ctx->cur_folio = NULL` → 下次 `iomap_readahead_iter` 取新 folio | 每 folio 触发（4 次） |
+
+**判定逻辑（源码，`fs/iomap/iter.c` 的 `iomap_iter_continue()`）**
+
+`iomap_iter()` 侧（`fs/iomap/iter.c`）：`ret = next(...)` 后先 `iter->status = 0`；`ret > 0` 调 `iomap_iter_done()`（置 `iter_start_pos = iter->pos`）；  
+`ret < 0` 调 `iomap_iter_clean_fbatch()`；`ret == 0` 直接返回，调用者 `while (iomap_iter(&iter, next) > 0)` 循环结束。
+
+**实测日志对照（`events-ino45-len.txt`）**
+
+`iomap_iter_advance`（4 次）：
+
+```
+advance: count=4096 pos=0->4096 len=16384->12288
+advance: count=4096 pos=4096->8192 len=12288->8192
+advance: count=4096 pos=8192->12288 len=8192->4096
+advance: count=4096 pos=12288->16384 len=4096->0
+```
+
+`iomap_iter_continue`（3 次，对应迭代②③④的 end）：
+
+```
+continue: stale=0 advanced=4096 status=0 iter.len=12288 -> ret=1
+continue: stale=0 advanced=4096 status=0 iter.len=8192 -> ret=1
+continue: stale=0 advanced=8192 status=0 iter.len=0 -> ret=0
+```
+
+第 4 次迭代实测打印：
 
 ```
 iomap_iter: enter: ino=45 pos=16384 len=0 start=8192 status=0 flags=0x0 | iomap{off=8192,len=8192,type=2,addr=0x104000,flags=0x0}
@@ -563,8 +589,7 @@ iomap_iter: after next: ret=0 pos=16384 len=0 | iomap{off=8192,len=8192,type=2,a
 iomap_iter: exit: ret=0 pos=16384 len=0 start=8192 | iomap{off=8192,len=8192,type=2,addr=0x104000}
 ```
 
-另：`iomap_iter_next` 的 `if (iomap->length)` 分支在第 4 次仍成立（`iomap->length=8192`），先调 end 回调与 `iomap_iter_continue`，因 `ret <= 0` 直接返回 0，不再进入 `begin`。
-
+本次退出由请求级条件 `iter->len == 0` 命中（第 4 次 `pos=16384 len=0`、`advanced=8192`、`status=0`），`iomap_iter_continue()` 返回 0，`iomap_iter()` 返回 0，`iomap_readahead()` 的 while 循环结束；`advanced`/`stale` 负责防无进展死循环，`status` 负责错误传播。
 
 #### 6.10 等待 I/O 完成：io_schedule
 
