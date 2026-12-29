@@ -14,8 +14,8 @@ tags:
 # 09 · 特性专题：文件后端（file-backed image / fileio）
 
 > 对应配置：`CONFIG_EROFS_FS_BACKED_BY_FILE`  
-> 主源码：`fileio.c`（158 行，是 EROFS 里最小的特性文件之一）  
-> 代码基线：Linux 7.4-rc1 合并窗口之后（`/sdd/erofs/linux-stable`，HEAD `a804c5742bff`）  
+> 主源码：`fileio.c`（170 行，是 EROFS 里最小的特性文件之一）  
+> 代码基线：Linux 7.4 之后、7.5 合并窗口（`/sdd/erofs/linux-stable`，HEAD `ce2a5e4ba8a6`，`git describe` = `v7.4-2529-gce2a5e4ba8a6`）  
 >
 > 本文回答六个问题：**为什么需要它**（缘由）→ **为什么会这样设计**（理念）→
 > **它长什么样**（架构）→ **用到哪些结构体** → **关键函数在做什么** →
@@ -125,6 +125,7 @@ EROFS 的读路径前面大部分（VFS → `erofs_map_blocks` 翻译出物理�
 连"遍历一个 folio、把里面的映射区间逐段切出来"这件事也交给通用的**iomap 框架**去做，fileio 只剩一个回调：  
 「给我一段已映射的区间，我把它变成对文件的读」。  
 这体现在代码组织上：`fileio.c` 从旧版的约 380 行缩到 **158 行**——被删掉的正是"自己遍历 folio"那部分。
+（7.4 之后提交 `52dceb88082b` 又为元数据读补了尾页处理，当前文件为 **170 行**，见 §3.5。）
 
 #### 理念 2：把块设备 I/O"翻译"成文件读
 
@@ -148,7 +149,8 @@ fileio 的做法是**直接把文件偏移换算成扇区号塞进 `bi_sector`**
 
 ```c
 /* 元数据路径（erofs_read_meta_folio）*/
-io.rq->bio.bi_iter.bi_sector = (io.dev.m_dif->fsoff + io.dev.m_pa) >> 9;
+pos = io.dev.m_dif->fsoff + io.dev.m_pa;          /* 镜像文件内字节偏移 */
+io.rq->bio.bi_iter.bi_sector = pos >> 9;
 
 /* 数据路径：erofs_iomap_begin() 先把 iomap->addr 设成 fsoff + m_pa，
    iomap_sector() 再把它 >> 9 还原成"扇区号" */
@@ -292,8 +294,9 @@ bdev 走 `bio_alloc()` + `submit_bio()`。
         └ vfs_iocb_iter_read()           ← 真正去读文件
 
 ⑦ 完成回调 erofs_fileio_ki_complete()
-   ├ 数据 bio（bi_end_io == NULL）：逐 folio 调 iomap_finish_folio_read()
+   ├ 非压缩数据 bio（bi_end_io == NULL）：逐 folio 调 iomap_finish_folio_read()
    │   （账本在 iomap 层的 ifs->read_bytes_pending，到零即 folio_end_read）
+   ├ 其他 bio（bi_end_io 非空：元数据 / 压缩）：写 bi_status，bio_endio 调各自 end_io
    └ refcount_dec_and_test() → 释放 rq
 ```
 
@@ -305,11 +308,11 @@ fileio 不再自己写循环；空洞与内联数据这两种"不用发 I/O"的�
 
 fileio 在上游经历了两次大改，本专题正文已经是**最终结果**：
 
-| | 7.2 及更早 | 7.3 | 7.4（本文基线） |
+| | 7.2 及更早 | 7.3 | 7.4 / 7.5 合并窗口（本文基线） |
 |---|---|---|---|
 | 数据路径 | `erofs_fileio_aops` + 自带 `scan_folio` 循环 | 同左 | **共用 `erofs_aops`，差异下沉到 `iomap_read_ops`** |
 | 元数据 mapping | 复用**镜像文件**的页缓存 | managed cache | managed cache（不变） |
-| 元数据读取回调 | `read_mapping_folio(..., buf->file)` | `read_cache_folio(..., erofs_read_meta_folio)` | 同左（不变） |
+| 元数据读取回调 | `read_mapping_folio(..., buf->file)` | `read_cache_folio(..., erofs_read_meta_folio)` | 同左；`52dceb88082b` 增加尾页截断与补零（见 §3.5） |
 | `struct erofs_buf` | 有 `file` 字段 | `file` 移除，新增 `bool mc` | 不变 |
 | 挂载选项 | — | 新增 `source` | 新增 `superblock_share`（见 §3.6） |
 
@@ -360,15 +363,31 @@ fileio 模式下回调 `erofs_read_meta_folio()`（`fileio.c`）登场：
 
 ```c
 err = erofs_map_dev(inode->i_sb, &io.dev);        /* folio_pos 即虚拟地址 */
+pos = io.dev.m_dif->fsoff + io.dev.m_pa;
+isize = i_size_read(file_inode(io.dev.m_dif->file));
+if (pos + folio_size(folio) > isize) {            /* 镜像尾页可能不满一页 */
+	len = isize > pos ? isize - pos : 0;
+	folio_zero_segment(folio, len, folio_size(folio));
+	if (!len) {                                /* 整页都在文件尾之后 */
+		folio_end_read(folio, true);
+		return 0;
+	}
+}
 io.rq = erofs_fileio_rq_alloc(inode->i_sb, io.dev.m_dif->file);
 io.rq->bio.bi_end_io = erofs_fileio_meta_endio;   /* ★ 元数据专用完成回调 */
-io.rq->bio.bi_iter.bi_sector = (io.dev.m_dif->fsoff + io.dev.m_pa) >> 9;
-bio_add_folio_nofail(&io.rq->bio, folio, folio_size(folio), 0);
+io.rq->bio.bi_iter.bi_sector = pos >> 9;
+bio_add_folio_nofail(&io.rq->bio, folio, len, 0);  /* 只读文件尾以内的 len */
 erofs_fileio_rq_submit(io.rq);
 ```
 
+> 尾页处理来自提交 `52dceb88082b`（2026-10-23，Fixes `e587a984d332`）：镜像只要求按块大小
+> 对齐，块大小小于页大小时镜像可以结束在页中间。此前整页读取会在 `vfs_iocb_iter_read()`
+> 返回短读，被 `erofs_fileio_ki_complete()` 判成 `-EIO`，最后一页里的 inode 全部读不出；
+> 现在只读文件尾以内的 `len` 字节并对剩余部分补零，`len == 0`（整页在文件尾之后）直接
+> `folio_end_read(folio, true)` 不发 I/O。
+
 ⇒ **元数据读取也复用了理念 3 的 `bi_sector` 约定**，与数据读取
-走同一套 fileio 机制；区别在于完成回调（见 §5.3 的 `bi_end_io` 分工）。
+走同一套 fileio 机制；区别在于完成回调（见 §5.2 的 `bi_end_io` 分工）。
 
 注意这里 `erofs_map_dev()` 的输入 `m_pa` 直接是 `folio_pos(folio)`
 （页号 × 页大小）——fileio 下 managed cache 的页索引本身就是
@@ -380,10 +399,10 @@ erofs_fileio_rq_submit(io.rq);
 复用同一个 `super_block`**（提交 `cd4108319bb3`）。
 
 - 打开方式：`-o superblock_share`，**仅文件后端可用**
-- 复用判据（`erofs_sb_share_test_super()`，`super.c`）：
-  两边 `dif0.file` 指向**同一个 inode**（注意比的是 inode 不是 file，
-  所以同一文件被 open 两次也能命中）、`fsoffset` 相同、
-  且挂载选项结构体 `opt` 逐字节相同
+- 复用判据（`erofs_sb_share_test_super()`，`super.c:838-852`）：
+  旧 sb 不在退役中（`SB_I_RETIRED` 未置位）、两边 `dif0.file` 指向**同一个 inode**
+  （注意比的是 inode 不是 file，所以同一文件被 open 两次也能命中）、`fsoffset` 相同、
+  挂载选项结构体 `opt` 逐字节相同、且新挂载没有 extra devices
 - 限制：与 `inode_share` 互斥、不支持 extra devices、
   挂载后禁止 remount（直接 `-EBUSY`）、`/proc/mounts` 里**看不到**该选项
   （`erofs_show_options()` 不导出）
@@ -455,16 +474,16 @@ struct erofs_fileio {
 
 > 📌 旧版它是"folio 扫描的跨 folio 复用上下文"（配合已删除的
 > `scan_folio` 做 I/O 聚合）。7.4 后扫描职责移交 iomap 框架，
-> 它只剩一个使用点：`erofs_read_meta_folio()` 里把 map/dev/rq
-> 打包传递。数据路径的聚合改由 `iomap_read_folio_ctx.read_ctx`
-> 持有"正在攒的 rq"来实现。
+> 它只剩一个使用点：`erofs_read_meta_folio()` 里的栈上局部变量，
+> 当前实现只用到 `dev` 与 `rq`，`map` 字段未被引用。数据路径的
+> 聚合改由 `iomap_read_folio_ctx.read_ctx` 持有"正在攒的 rq"来实现。
 
 #### 4.3 iomap 侧的三个结构体（7.4 新增的关键依赖）
 
 | 结构体 | 位置 | 在 fileio 里的作用 |
 |---|---|---|
 | `struct iomap_read_ops` | `include/linux/iomap.h` | **后端抽象**：`read_folio_range`（提交一段）+ `submit_read`（提交攒下的全部）。fileio 与 bdev 各实现一份 |
-| `struct iomap_read_folio_ctx` | 同上 | 一次读的状态：`ops`、`cur_folio`、`rac`（预读时）、`read_ctx`（fileio 用它存"正在攒的 rq"） |
+| `struct iomap_read_folio_ctx` | 同上 | 一次读的状态：`ops`、`cur_folio`、`rac`（预读时）、`read_ctx`（fileio 用它存"正在攒的 rq"）、`read_ctx_file_offset`（该 rq 的文件起始偏移，fileio 在 `fileio.c:120` 写入）、`vi`（fsverity 信息） |
 | `struct erofs_iomap_iter_ctx` | `internal.h` | EROFS 侧上下文：`realinode`（ishare 换 inode）、`page`/`base`（把 inline 元数据的 metabuf 钉到迭代结束） |
 
 `erofs_iomap_begin()`（`data.c`）与这三个结构体的配合是 7.4 重构的
@@ -515,7 +534,10 @@ refcount_set(&rq->ref, 2);
 #### `erofs_fileio_rq_submit()` —— 提交（关键）
 
 ```c
+if (!rq)
+	return;
 rq->iocb.ki_pos = rq->bio.bi_iter.bi_sector << SECTOR_SHIFT;   /* 扇区→字节 */
+rq->iocb.ki_ioprio = get_current_ioprio();
 rq->iocb.ki_complete = erofs_fileio_ki_complete;
 
 if (test_opt(&EROFS_SB(rq->sb)->opt, DIRECT_IO) &&
@@ -549,7 +571,7 @@ if (refcount_dec_and_test(&rq->ref))
 if (ret >= 0 && ret != rq->bio.bi_iter.bi_size)
 	ret = -EIO;                        /* 读到的长度不对 → 报错 */
 
-if (!rq->bio.bi_end_io) {                  /* ★ 没有 bi_end_io = iomap 数据路径 */
+if (!rq->bio.bi_end_io) {                  /* ★ 为空 = 非压缩 iomap 数据路径 */
 	bio_for_each_folio_all(fi, &rq->bio) {
 		DBG_BUGON(folio_test_uptodate(fi.folio));
 		iomap_finish_folio_read(fi.folio, fi.offset, fi.length,
@@ -564,17 +586,26 @@ if (refcount_dec_and_test(&rq->ref))
 	kfree(rq);
 ```
 
-**`if (!rq->bio.bi_end_io)` 这一句很关键**，它区分两种来源：
+**`if (!rq->bio.bi_end_io)` 这一句很关键**，它按 `bi_end_io` 是否为空区分两类 bio：
 
-- `bi_end_io == NULL`：**iomap 数据路径的 bio**。fileio 不直接结束 folio，
+- `bi_end_io == NULL`：**非压缩 iomap 数据路径的 bio**（由
+  `erofs_fileio_iomap_read_folio_range()` 构造）。fileio 不直接结束 folio，
   而是逐段调 `iomap_finish_folio_read()`——由 iomap 层的账本
   （`ifs->read_bytes_pending`）决定何时真正 `folio_end_read()`。
   一个 folio 可能被拆到多个 rq 里，必须等所有段都完成。
-- `bi_end_io != NULL`：**元数据路径的 bio**（`erofs_read_meta_folio`
-  设了 `erofs_fileio_meta_endio`）。只更新 `bi_status`，
-  随后的 `bio_endio()` 会调到 `erofs_fileio_meta_endio()`，
-  由它对每个 folio 直接 `folio_end_read()`——元数据一次读一整页，
-  不需要分段账本。
+- `bi_end_io != NULL`：**元数据与压缩数据两类 bio**。它们都不逐 folio
+  调 `iomap_finish_folio_read()`，而只在 `ret < 0 && !bi_status` 时写
+  `bi_status`，再交给随后的 `bio_endio()` 调到各自的 `bi_end_io`：
+  - 元数据：`erofs_read_meta_folio()` 设 `erofs_fileio_meta_endio`
+    （`fileio.c:165`），后者对 bio 内每个 folio 直接 `folio_end_read(folio, !bi_status)`
+    ——一次读一整页，不需要分段账本；
+  - 压缩数据：`z_erofs_submit_queue()` 在 `erofs_fileio_bio_alloc()` 之后
+    设 `bio->bi_end_io = z_erofs_endio`（`zdata.c:1724-1728`），后者读
+    `bio->bi_status`（非零则置 `q->eio`）并解锁 folio（`zdata.c:1616-1639`）。
+
+另外，函数开头的短读判定 `ret >= 0 && ret != bi_size → ret = -EIO` 来自提交
+`eade54040384`（2026-02-27）：`vfs_iocb_iter_read()` 被 SIGKILL 打断时返回实际
+拷贝字节数而非负错误码，若不判短读，未读到的 folio 会被误标 uptodate。
 
 > 📌 旧版这里调的是 `erofs_onlinefolio_end()`（EROFS 自己的完成计数），
 > 7.4 换成了 iomap 的 `iomap_finish_folio_read()`——完成账本随遍历
@@ -620,8 +651,10 @@ static void erofs_fileio_iomap_submit_read(const struct iomap_iter *iter,
 }
 ```
 
-iomap 框架在**每个映射区间处理完之后**调它（也可能在 folio 结束、
-整个 read 结束时被框架兜底调用），把 `read_ctx` 里攒着的 rq 发出去。
+iomap 框架在**每次 `iomap_iter` 迭代结束（即每个映射区间处理完）**时通过
+`iomap_read_submit()` 调它（`iomap_read_folio()` 与 `iomap_readahead()` 的
+循环体里各有一处）；此外 `erofs_fileio_iomap_read_folio_range()` 在换段前也会
+直接调用它（`fileio.c:114`）。它把 `read_ctx` 里攒着的 rq 发出去。
 
 ⇒ `read_ctx` 的生命周期就是"一个可以连续聚合的窗口"：
 `read_folio_range` 往里攒，`submit_read` 把它清空。
@@ -774,7 +807,7 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
 |---|---|
 | **iomap 框架**（非 EROFS 特性） | 7.4 起 fileio 的数据路径建立在它之上：遍历/填零/inline/账本全由框架负责 |
 | **ishare / page cache sharing**（11 专题） | 可叠加。读路径入口调用 `erofs_real_inode()` |
-| **FSDAX**（10 专题） | 另一种"绕开块设备/页缓存"的方案，思路不同但目标相近；fileio 目前**不支持** DAX（`erofs_fc_get_tree()` 要求 backing 是普通文件且带 `read_folio`） |
+| **FSDAX**（10 专题） | 另一种"绕开块设备/页缓存"的方案，思路不同但目标相近；fileio 目前**不支持** DAX：`dif0.dax_dev` 只在块设备路径由 `fs_dax_get_by_bdev()` 设置（`super.c:750`），fileio 下为空，`erofs_read_superblock()` 会把 `DAX_ALWAYS` 清掉并打印 "DAX unsupported by block device. Turning off DAX."（`super.c:222-225`） |
 | **多设备** | fileio 也走 `erofs_map_dev()`，所以多设备逻辑**照常工作**（每个设备可以是各自的镜像文件） |
 | **压缩路径** | 压缩数据的读取也走同一套后端抽象：`z_erofs_submit_queue()` 里按模式**二选一** —— fileio 走 `erofs_fileio_bio_alloc()` + `erofs_fileio_submit_bio()`，块设备走 `bio_alloc()` + `submit_bio()` |
 | **superblock_share**（§3.6） | fileio 专用：同镜像多次挂载复用 sb |
@@ -813,7 +846,7 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
 3. 因为前面大半（VFS → `erofs_map_blocks` 翻译物理地址）**与后端无关**。
    7.4 更进一步：连"遍历 folio 逐段切分"也交给 iomap 框架，
    fileio 只剩 `iomap_read_ops` 两个回调——把 MAPPED 区间变成对文件的读。
-   这也是 `fileio.c` 只有 158 行的原因。
+   这也是 `fileio.c` 只有 158 行（7.4 重构后；当前 170 行）的原因。
 
 4. 被用作**文件内偏移 ÷ 512**（即"文件内的扇区号"）。
    因为 `bio` 只有 `bi_sector` 这个位置字段，没有字节偏移；
@@ -826,11 +859,14 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
 6. `bio_add_folio()` 返回失败 → 先把当前 `rq` 提交掉（`submit_read`），
    再开一个新的 `rq` 继续加。所以总量不受 16 限制，16 只是**单次请求**的上限。
 
-7. 区分 bio 的来源：
-   - `bi_end_io == NULL` → iomap 数据路径，逐段调 `iomap_finish_folio_read()`，
+7. 按 `bi_end_io` 区分 bio 的来源：
+   - `bi_end_io == NULL` → 非压缩 iomap 数据路径，逐段调 `iomap_finish_folio_read()`，
      由 iomap 账本决定何时真正结束 folio
-   - `bi_end_io != NULL` → 元数据路径（`erofs_fileio_meta_endio`），
-     只更新 `bi_status`，由 meta_endio 对每个 folio 直接 `folio_end_read()`
+   - `bi_end_io != NULL` → 元数据 bio（`erofs_fileio_meta_endio`）或压缩数据 bio
+     （`z_erofs_endio`，由 `zdata.c` 在 `erofs_fileio_bio_alloc()` 之后设置）；
+     两者都只更新 `bi_status`，再由 `bio_endio()` 调到各自 end_io：
+     meta_endio 对每个 folio 直接 `folio_end_read()`，z_erofs_endio 读 `bi_status`
+     置 `q->eio` 并解锁 folio
 
 8. 三种：`IOMAP_HOLE`（空洞）→ `folio_zero_range()` **填零**；
    `IOMAP_INLINE`（尾部内联/META）→ `iomap_read_inline_data()` 直接 memcpy；
@@ -853,5 +889,5 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
 
 ## 参考
 
-[linux-stable (v7.4-rc1 a804c5742bff)](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git)  
+[linux-stable (v7.4-2529-gce2a5e4ba8a6)](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git)  
 [EROFS 官方文档 Release 0.1](https://erofs.docs.kernel.org)
