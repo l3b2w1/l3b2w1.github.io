@@ -41,12 +41,12 @@ tags:
 
 一张图分四段，自上而下读：
 
-| 段 | 回答什么 | 一句话 |
-|---|---|---|
-| ① 意图（淡红/淡绿） | **为什么需要它** | 同一个镜像文件，bdev 路要绕 loop 设备（需特权），fileio 路直接 VFS 读（免特权） |
-| ② 设计（淡蓝） | **在哪里分叉** | 前半段（iomap 框架 + `erofs_map_blocks` / `erofs_map_dev`）两条路共用，**只替换"提交 I/O"这一步** |
-| ③ 实现（淡黄） | **分叉后怎么读** | iomap 框架遍历 folio 逐段回调 → MAPPED 段攒进 `erofs_fileio_rq` → `rq_submit`（扇区号还原成字节偏移）→ `vfs_iocb_iter_read` |
-| ④ 三个必记的点 | **最容易踩的坑** | `bi_sector` 不是扇区号、`ref=2` 不是笔误、7.4 把 fileio 从"自带 aops"改成了"iomap 回调后端" |
+| 段                  | 回答什么         | 一句话                                                                                                                      |
+| ------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| ① 意图（淡红/淡绿） | **为什么需要它** | 同一个镜像文件，bdev 路要绕 loop 设备（需特权），fileio 路直接 VFS 读（免特权）                                             |
+| ② 设计（淡蓝）      | **在哪里分叉**   | 前半段（iomap 框架 + `erofs_map_blocks` / `erofs_map_dev`）两条路共用，**只替换"提交 I/O"这一步**                           |
+| ③ 实现（淡黄）      | **分叉后怎么读** | iomap 框架遍历 folio 逐段回调 → MAPPED 段攒进 `erofs_fileio_rq` → `rq_submit`（扇区号还原成字节偏移）→ `vfs_iocb_iter_read` |
+| ④ 三个必记的点      | **最容易踩的坑** | `bi_sector` 不是扇区号、`ref=2` 不是笔误、7.4 把 fileio 从"自带 aops"改成了"iomap 回调后端"                                 |
 
 **怎么读**：实线是执行流，虚线是"进入下一段"，点线只是把批注挂到对应节点上、不是流程。
 节点里的 `>>9` / `<<9` 就是代码里的移位（`>>9` = 除以 512，`<<9` = 乘以 512）。
@@ -73,12 +73,12 @@ EROFS 照常发 `bio` 下去，loop 驱动再转成对文件的读写。
 
 `loop` 设备是个**全局资源**，需要特权，而且在下面这些场景里不可用或很难用：
 
-| 场景 | 为什么 loop 不行 |
-|---|---|
-| **容器内部** | 容器里通常没有创建 loop 设备的权限（需要 `CAP_SYS_ADMIN` 且主机放行） |
-| **嵌套挂载** | 一个只读文件系统里再挂另一个只读文件系统 |
-| **无特权环境** | 根本没有 `/dev/loop-control` 的访问权 |
-| **大量镜像** | loop 设备数量有限（默认 8 个或需配置） |
+| 场景           | 为什么 loop 不行                                                      |
+| -------------- | --------------------------------------------------------------------- |
+| **容器内部**   | 容器里通常没有创建 loop 设备的权限（需要 `CAP_SYS_ADMIN` 且主机放行） |
+| **嵌套挂载**   | 一个只读文件系统里再挂另一个只读文件系统                              |
+| **无特权环境** | 根本没有 `/dev/loop-control` 的访问权                                 |
+| **大量镜像**   | loop 设备数量有限（默认 8 个或需配置）                                |
 
 而容器场景恰恰是 EROFS 的主战场之一（容器镜像、只读 rootfs）。
 
@@ -100,10 +100,10 @@ EROFS 照常发 `bio` 下去，loop 驱动再转成对文件的读写。
 
 代码里经常出现这两个词：
 
-| 词 | 含义 |
-|---|---|
-| **bdev** | block device 后端——常规路径，镜像挂在块设备上 |
-| **fileio** | 文件后端——本专题的主题，直接读文件 |
+| 词         | 含义                                          |
+| ---------- | --------------------------------------------- |
+| **bdev**   | block device 后端——常规路径，镜像挂在块设备上 |
+| **fileio** | 文件后端——本专题的主题，直接读文件            |
 
 代码里判断当前是不是文件后端，用 `erofs_is_fileio_mode(sbi)`——本质是"`sbi->dif0.file` 非空"。
 
@@ -211,10 +211,10 @@ bdev 与 fileio 的差异不再体现在 aops 上，而是下沉到
 `aops`（`address_space_operations`）是"怎么读一页"的回调集合。
 EROFS 一共定义了 **3 套**对外 aops：
 
-| aops | 定义位置 | 用途 |
-|---|---|---|
-| `erofs_aops` | `data.c` | 非压缩——**bdev 与 fileio 共用** |
-| `z_erofs_aops` | `zdata.c` | 压缩路径（其内部再按后端二选一提交） |
+| aops                 | 定义位置  | 用途                                      |
+| -------------------- | --------- | ----------------------------------------- |
+| `erofs_aops`         | `data.c`  | 非压缩——**bdev 与 fileio 共用**           |
+| `z_erofs_aops`       | `zdata.c` | 压缩路径（其内部再按后端二选一提交）      |
 | `z_erofs_cache_aops` | `zdata.c` | managed cache（压缩数据缓存，不对外暴露） |
 
 选择逻辑在 `erofs_get_aops()`（`internal.h`）：
@@ -300,21 +300,21 @@ bdev 走 `bio_alloc()` + `submit_bio()`。
    └ refcount_dec_and_test() → 释放 rq
 ```
 
-与旧版对比的关键变化：**第 ⑤ 步的"逐段切分"由 iomap 框架完成**，
-fileio 不再自己写循环；空洞与内联数据这两种"不用发 I/O"的情况
-也由框架统一处理。
+与旧版对比的关键变化：**第 ⑤ 步的"逐段切分"由 iomap 框架完成**，fileio 不再自己写循环；  
+
+空洞与内联数据这两种"不用发 I/O"的情况也由框架统一处理。
 
 #### 3.4 上游演进：7.4 的 iomap 化（重要）
 
 fileio 在上游经历了两次大改，本专题正文已经是**最终结果**：
 
-| | 7.2 及更早 | 7.3 | 7.4 / 7.5 合并窗口（本文基线） |
-|---|---|---|---|
-| 数据路径 | `erofs_fileio_aops` + 自带 `scan_folio` 循环 | 同左 | **共用 `erofs_aops`，差异下沉到 `iomap_read_ops`** |
-| 元数据 mapping | 复用**镜像文件**的页缓存 | managed cache | managed cache（不变） |
-| 元数据读取回调 | `read_mapping_folio(..., buf->file)` | `read_cache_folio(..., erofs_read_meta_folio)` | 同左；`52dceb88082b` 增加尾页截断与补零（见 §3.5） |
-| `struct erofs_buf` | 有 `file` 字段 | `file` 移除，新增 `bool mc` | 不变 |
-| 挂载选项 | — | 新增 `source` | 新增 `superblock_share`（见 §3.6） |
+|                    | 7.2 及更早                                   | 7.3                                            | 7.4 / 7.5 合并窗口（本文基线）                     |
+| ------------------ | -------------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| 数据路径           | `erofs_fileio_aops` + 自带 `scan_folio` 循环 | 同左                                           | **共用 `erofs_aops`，差异下沉到 `iomap_read_ops`** |
+| 元数据 mapping     | 复用**镜像文件**的页缓存                     | managed cache                                  | managed cache（不变）                              |
+| 元数据读取回调     | `read_mapping_folio(..., buf->file)`         | `read_cache_folio(..., erofs_read_meta_folio)` | 同左；`52dceb88082b` 增加尾页截断与补零（见 §3.5） |
+| `struct erofs_buf` | 有 `file` 字段                               | `file` 移除，新增 `bool mc`                    | 不变                                               |
+| 挂载选项           | —                                            | 新增 `source`                                  | 新增 `superblock_share`（见 §3.6）                 |
 
 7.4 这次重构（提交 `1137aa577a35`）的动机：旧版 fileio 自己实现
 "扫描 folio、逐段切分、空洞填零、内联 memcpy"，这些其实是**每个
@@ -428,12 +428,12 @@ struct erofs_fileio_rq {
 };
 ```
 
-| 字段 | 说明 |
-|---|---|
-| `bvecs[16]` | `bio` 用的 bvec 数组。**限长 16** —— 一次最多聚合 16 个页片段 |
-| `bio` | 内嵌的 `bio`。**注意它的 `bi_sector` 被当作文件偏移用**（见理念 3） |
-| `iocb` | 用于 `vfs_iocb_iter_read()`。`ki_filp` 指向镜像文件 |
-| `ref` | **初始为 2**：一个引用给"提交者"，一个给"完成回调" |
+| 字段        | 说明                                                                |
+| ----------- | ------------------------------------------------------------------- |
+| `bvecs[16]` | `bio` 用的 bvec 数组。**限长 16** —— 一次最多聚合 16 个页片段       |
+| `bio`       | 内嵌的 `bio`。**注意它的 `bi_sector` 被当作文件偏移用**（见理念 3） |
+| `iocb`      | 用于 `vfs_iocb_iter_read()`。`ki_filp` 指向镜像文件                 |
+| `ref`       | **初始为 2**：一个引用给"提交者"，一个给"完成回调"                  |
 
 ###### 为什么 `ref` 初始为 2 ？
 
@@ -480,11 +480,11 @@ struct erofs_fileio {
 
 #### 4.3 iomap 侧的三个结构体（7.4 新增的关键依赖）
 
-| 结构体 | 位置 | 在 fileio 里的作用 |
-|---|---|---|
-| `struct iomap_read_ops` | `include/linux/iomap.h` | **后端抽象**：`read_folio_range`（提交一段）+ `submit_read`（提交攒下的全部）。fileio 与 bdev 各实现一份 |
-| `struct iomap_read_folio_ctx` | 同上 | 一次读的状态：`ops`、`cur_folio`、`rac`（预读时）、`read_ctx`（fileio 用它存"正在攒的 rq"）、`read_ctx_file_offset`（该 rq 的文件起始偏移，fileio 在 `fileio.c:120` 写入）、`vi`（fsverity 信息） |
-| `struct erofs_iomap_iter_ctx` | `internal.h` | EROFS 侧上下文：`realinode`（ishare 换 inode）、`page`/`base`（把 inline 元数据的 metabuf 钉到迭代结束） |
+| 结构体                        | 位置                    | 在 fileio 里的作用                                                                                                                                                                                |
+| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `struct iomap_read_ops`       | `include/linux/iomap.h` | **后端抽象**：`read_folio_range`（提交一段）+ `submit_read`（提交攒下的全部）。fileio 与 bdev 各实现一份                                                                                          |
+| `struct iomap_read_folio_ctx` | 同上                    | 一次读的状态：`ops`、`cur_folio`、`rac`（预读时）、`read_ctx`（fileio 用它存"正在攒的 rq"）、`read_ctx_file_offset`（该 rq 的文件起始偏移，fileio 在 `fileio.c:120` 写入）、`vi`（fsverity 信息） |
+| `struct erofs_iomap_iter_ctx` | `internal.h`            | EROFS 侧上下文：`realinode`（ishare 换 inode）、`page`/`base`（把 inline 元数据的 metabuf 钉到迭代结束）                                                                                          |
 
 `erofs_iomap_begin()`（`data.c`）与这三个结构体的配合是 7.4 重构的
 枢纽：它把 `erofs_map_blocks` + `erofs_map_dev` 的结果翻译成
@@ -493,24 +493,39 @@ iomap 语言（type / addr / private），**fileio 要的镜像文件就是
 
 #### 4.4 相关的通用结构体（详见 08 专题）
 
-| 结构体 | 在这里的作用 |
-|---|---|
-| `erofs_map_blocks` | `m_pa`（物理地址）、`m_la`、`m_llen`、`m_deviceid`、`m_flags` |
-| `erofs_map_dev` | 解析出具体文件：`m_dif->file` 与 `m_pa` |
-| `erofs_device_info` | `file` 字段——**镜像文件就在这里**；`fsoff` 是本设备内偏移 |
+| 结构体              | 在这里的作用                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `erofs_map_blocks`  | `m_pa`（物理地址）、`m_la`、`m_llen`、`m_deviceid`、`m_flags` |
+| `erofs_map_dev`     | 解析出具体文件：`m_dif->file` 与 `m_pa`                       |
+| `erofs_device_info` | `file` 字段——**镜像文件就在这里**；`fsoff` 是本设备内偏移     |
 
 ---
 
 ## 五、主要函数
 
+```
+非压缩数据读  erofs_read_folio/readahead → iomap_read_folio
+                → read_folio_range (98) ──合并/新建──> rq
+                → submit_read (91) → rq_submit (46) → vfs_iocb_iter_read
+                                       ↑ 完成回调 ki_complete (23) → iomap_finish_folio_read
+
+压缩数据读    z_erofs_submit_queue → erofs_fileio_bio_alloc (81) / erofs_fileio_submit_bio (86)
+                → rq_submit (46) → ki_complete (23, 走 else 分支写 bi_status)
+                → bio_endio → z_erofs_endio（zdata.c:1616，读 bi_status、置 q->eio）
+
+元数据读      read_cache_folio(read_folio = erofs_read_meta_folio)
+                → erofs_read_meta_folio (139) → rq_submit (46)
+                → ki_complete (23, else 分支) → bio_endio → erofs_fileio_meta_endio (130)
+```
+
 #### 5.1 对外接口（被其他文件调用）
 
-| 函数 | 作用 |
-|---|---|
-| `erofs_fileio_bio_alloc()` | 分配一个"伪装成 bio"的 `erofs_fileio_rq`，返回它的 `bio` |
-| `erofs_fileio_submit_bio()` | 提交：不交给块设备，而是转成文件读 |
-| `erofs_read_meta_folio()` | 元数据读取回调（见 §3.5） |
-| `erofs_fileio_iomap_read_ops` | 非压缩数据路径的 `iomap_read_ops` 实例 |
+| 函数                          | 作用                                                     |
+| ----------------------------- | -------------------------------------------------------- |
+| `erofs_fileio_bio_alloc()`    | 分配一个"伪装成 bio"的 `erofs_fileio_rq`，返回它的 `bio` |
+| `erofs_fileio_submit_bio()`   | 提交：不交给块设备，而是转成文件读                       |
+| `erofs_read_meta_folio()`     | 元数据读取回调（见 §3.5）                                |
+| `erofs_fileio_iomap_read_ops` | 非压缩数据路径的 `iomap_read_ops` 实例                   |
 
 前两个函数是**压缩路径与 fileio 的唯一接口**——命名刻意与块设备接口
 一致（`bio_alloc` / `submit_bio`），这样 `zdata.c` 的提交队列不用改。
@@ -528,6 +543,7 @@ refcount_set(&rq->ref, 2);
 ```
 
 要点：
+
 - `bio_init()` 时 **不设 `bi_end_io`**（为 NULL）—— 这个细节在 5.3 会用到
 - `ki_filp` 直接指向镜像文件
 
@@ -803,15 +819,15 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
 
 ## 九、与其他特性的关系
 
-| 特性 | 关系 |
-|---|---|
-| **iomap 框架**（非 EROFS 特性） | 7.4 起 fileio 的数据路径建立在它之上：遍历/填零/inline/账本全由框架负责 |
-| **ishare / page cache sharing**（11 专题） | 可叠加。读路径入口调用 `erofs_real_inode()` |
-| **FSDAX**（10 专题） | 另一种"绕开块设备/页缓存"的方案，思路不同但目标相近；fileio 目前**不支持** DAX：`dif0.dax_dev` 只在块设备路径由 `fs_dax_get_by_bdev()` 设置（`super.c:750`），fileio 下为空，`erofs_read_superblock()` 会把 `DAX_ALWAYS` 清掉并打印 "DAX unsupported by block device. Turning off DAX."（`super.c:222-225`） |
-| **多设备** | fileio 也走 `erofs_map_dev()`，所以多设备逻辑**照常工作**（每个设备可以是各自的镜像文件） |
-| **压缩路径** | 压缩数据的读取也走同一套后端抽象：`z_erofs_submit_queue()` 里按模式**二选一** —— fileio 走 `erofs_fileio_bio_alloc()` + `erofs_fileio_submit_bio()`，块设备走 `bio_alloc()` + `submit_bio()` |
-| **superblock_share**（§3.6） | fileio 专用：同镜像多次挂载复用 sb |
-| **DIRECT_IO 选项** | fileio 专用优化，避免双重页缓存 |
+| 特性                                       | 关系                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **iomap 框架**（非 EROFS 特性）            | 7.4 起 fileio 的数据路径建立在它之上：遍历/填零/inline/账本全由框架负责                                                                                                                                                                                                                                      |
+| **ishare / page cache sharing**（11 专题） | 可叠加。读路径入口调用 `erofs_real_inode()`                                                                                                                                                                                                                                                                  |
+| **FSDAX**（10 专题）                       | 另一种"绕开块设备/页缓存"的方案，思路不同但目标相近；fileio 目前**不支持** DAX：`dif0.dax_dev` 只在块设备路径由 `fs_dax_get_by_bdev()` 设置（`super.c:750`），fileio 下为空，`erofs_read_superblock()` 会把 `DAX_ALWAYS` 清掉并打印 "DAX unsupported by block device. Turning off DAX."（`super.c:222-225`） |
+| **多设备**                                 | fileio 也走 `erofs_map_dev()`，所以多设备逻辑**照常工作**（每个设备可以是各自的镜像文件）                                                                                                                                                                                                                    |
+| **压缩路径**                               | 压缩数据的读取也走同一套后端抽象：`z_erofs_submit_queue()` 里按模式**二选一** —— fileio 走 `erofs_fileio_bio_alloc()` + `erofs_fileio_submit_bio()`，块设备走 `bio_alloc()` + `submit_bio()`                                                                                                                 |
+| **superblock_share**（§3.6）               | fileio 专用：同镜像多次挂载复用 sb                                                                                                                                                                                                                                                                           |
+| **DIRECT_IO 选项**                         | fileio 专用优化，避免双重页缓存                                                                                                                                                                                                                                                                              |
 
 ---
 
@@ -860,6 +876,7 @@ bdev 与 fileio 共用 `erofs_aops`；差异只在 `iomap_read_ops`
    再开一个新的 `rq` 继续加。所以总量不受 16 限制，16 只是**单次请求**的上限。
 
 7. 按 `bi_end_io` 区分 bio 的来源：
+
    - `bi_end_io == NULL` → 非压缩 iomap 数据路径，逐段调 `iomap_finish_folio_read()`，
      由 iomap 账本决定何时真正结束 folio
    - `bi_end_io != NULL` → 元数据 bio（`erofs_fileio_meta_endio`）或压缩数据 bio
